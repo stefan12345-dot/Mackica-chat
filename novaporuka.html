@@ -9,7 +9,7 @@
     <label for="primaoc">Nick ili ID primaoca</label>
     <input id="primaoc" autocomplete="off" placeholder="Nick, ID ili @ za sve korisnike" required>
     <label for="poruka">Tekst poruke</label>
-    <textarea id="poruka" maxlength="5000" placeholder="Napiši poruku..." required></textarea>
+    <input id="poruka" type="text" maxlength="5000" placeholder="Napiši poruku..." required>
     <button type="submit">Pošalji</button>
     <p id="pismo-status" aria-live="polite"></p>
   </form>
@@ -26,8 +26,7 @@ form.addEventListener('submit',async e=>{
   const r=await fetch('/api/inbox',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({kome:document.getElementById('primaoc').value,poruka:document.getElementById('poruka').value})});
   const d=await r.json();
   if(!r.ok)throw new Error(d.greska||'Greška pri slanju.');
-  status.textContent=d.svima?'Poruka je poslata svim korisnicima ('+d.broj+').':'Poruka je uspešno poslata.';
-  form.reset();
+  location.href='uspeh.html?tip=poruka';
  }catch(err){status.textContent=err.message||'Greška pri slanju.';}
  finally{dugme.disabled=false;}
 });
