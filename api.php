@@ -112,7 +112,7 @@ function auth_user(): ?array {
         $header = $all['Authorization'] ?? $all['authorization'] ?? '';
     }
     if (!preg_match('/^Bearer\s+(.+)$/i', $header, $m)) return null;
-    $r = db_exec('SELECT u.id, u.nick FROM api_sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.created_at >= datetime('now','-30 days')', [hash('sha256', $m[1])]);
+    $r = db_exec("SELECT u.id, u.nick FROM api_sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.created_at >= datetime('now','-30 days')", [hash('sha256', $m[1])]);
     if (!$r['rows']) return null;
     db_exec('INSERT INTO user_presence (user_id,last_seen) VALUES (?,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET last_seen=CURRENT_TIMESTAMP', [(int)$r['rows'][0]['id']]);
     return $r['rows'][0];
