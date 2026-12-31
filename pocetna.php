@@ -1,3 +1,10 @@
+<?php
+session_start();
+if (empty($_SESSION['mackica_id'])) {
+    header('Location: index.php');
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="sr">
 <head>
