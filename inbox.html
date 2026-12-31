@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inbox - Mackica Chat</title><link rel="stylesheet" href="css.css"></head>
+<body><main class="mackica-panel"><div style="text-align:center"><a href="pocetna.html">Početna</a> <a href="obavestenja.html">Obaveštenja</a></div><h1>Inbox - sanduče</h1><button id="novo-pismo">Napiši pismo</button><section class="mackica-compose" id="forma-pismo" hidden><form id="pismo-form"><label>Nick ili ID primaoca</label><input id="primaoc" required><label>Poruka</label><textarea id="poruka" maxlength="5000" required></textarea><button>Pošalji</button><p id="pismo-status" aria-live="polite"></p></form></section><div id="lista-pisama">Učitavanje sandučeta...</div></main>
+<script>
+const token=sessionStorage.getItem('mackicaToken'),uid=Number(sessionStorage.getItem('mackicaId')),lista=document.getElementById('lista-pisama');
+function datum(v){return v?new Date(String(v).replace(' ','T')+'Z').toLocaleString('sr-RS'):'—'}
+document.getElementById('novo-pismo').onclick=()=>{document.getElementById('forma-pismo').hidden=!document.getElementById('forma-pismo').hidden};
+async function ucitaj(){
+ if(!token){lista.textContent='Prijavite se da biste otvorili sanduče.';return;}
+ const r=await fetch('/api/inbox',{headers:{Authorization:'Bearer '+token}}),d=await r.json();
+ if(!r.ok){lista.textContent=d.greska||'Greška pri učitavanju.';return;}
+ const poruke=d.poruke||[]; if(!poruke.length){lista.textContent='Sanduče je prazno.';return;}
+ lista.innerHTML='';poruke.forEach(x=>{const dolazna=Number(x.recipient_id)===uid;const a=document.createElement('article');a.className='mackica-item';const naslov=document.createElement('strong');naslov.textContent=(dolazna?'Od: ':'Za: ')+x.sender_nick+(dolazna?' (ID '+x.sender_id+')':'');if(dolazna&&Number(x.sender_id)===1)naslov.insertAdjacentHTML('beforeend',' <img class="mackica-stamp" src="https://i8.glitter-graphics.org/pub/1275/1275608bbqqw67f91.gif" alt="">');const meta=document.createElement('div');meta.className='mackica-meta';meta.textContent=datum(x.created_at)+(dolazna&&!x.read_at?' • NOVO':'');const body=document.createElement('div');body.className='mackica-body';body.textContent=x.body;a.append(naslov,meta,body);lista.append(a);if(dolazna&&!x.read_at)fetch('/api/inbox/'+x.id+'/procitano',{method:'POST',headers:{Authorization:'Bearer '+token}});});
+}
+document.getElementById('pismo-form').addEventListener('submit',async e=>{e.preventDefault();const status=document.getElementById('pismo-status');const r=await fetch('/api/inbox',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({kome:document.getElementById('primaoc').value,poruka:document.getElementById('poruka').value})});const d=await r.json();status.textContent=r.ok?'Pismo je poslato.':(d.greska||'Greška pri slanju.');if(r.ok){e.target.reset();ucitaj();}});
+ucitaj();
+</script></body></html>
