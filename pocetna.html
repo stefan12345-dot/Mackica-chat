@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mackica Chat - Početna</title>
+<link rel="stylesheet" href="css.css">
+</head>
+<body>
+<main class="pocetna-page">
+<div class="pocetna-top"><a href="#obavestenja">📣 Obaveštenja</a> <a href="#radio">🎵 Muzika i radio</a> <a href="#zabava">🎮 Zabava i igrice</a></div>
+<img class="pocetna-linija" src="https://divljakusica.in/line1.gif" alt="">
+<div class="pocetna-razglas"><marquee>Dobro došli na Mackica Chat! Lepo se provedite i upoznajte nove prijatelje.</marquee></div>
+<img class="pocetna-welcome" src="https://i8.glitter-graphics.org/pub/947/947588nhoc9uceak.gif" alt="Welcome">
+<div class="pocetna-pozdrav">Dobro došao/la, <span id="korisnik-nick">gost</span>!<div class="pocetna-mali-tekst">Tvoj ID: <span id="korisnik-id">—</span></div></div>
+<div class="pocetna-sadrzaj"><a href="#arhiva">Arhiva</a> <a href="#forum">Forum chata</a></div>
+<div class="pocetna-naslov-trake" id="obavestenja">Obaveštenja</div>
+<div class="pocetna-sadrzaj">Ovde će se prikazivati obaveštenja administracije.</div>
+<img class="pocetna-linija" src="https://divljakusica.in/line1.gif" alt="">
+<div class="pocetna-sadrzaj" id="forum"><strong>Najnovije objave:</strong><br><a href="#forum">Forum chata</a><br><a href="#arhiva">Arhiva</a></div>
+<div class="pocetna-sadrzaj" id="online">👥 Online: <span id="broj-online">0</span><br><a href="#poruke">✉️ Poruke</a> <a href="#foto-izbor">🌟 Foto izbor</a></div>
+<img class="pocetna-linija" src="https://divljakusica.in/line1.gif" alt="">
+<div class="pocetna-naslov-trake">Chat sobe</div>
+<div class="pocetna-sadrzaj" id="sobe"><a href="#sobe">💬 Chat sobe</a><br><span class="pocetna-mali-tekst">Spisak soba ćemo dodati u sledećem koraku.</span></div>
+<div class="pocetna-naslov-trake">Dodatne opcije</div>
+<div class="pocetna-sadrzaj pocetna-links"><a href="#galerija">🖼️ Galerija</a> <a href="#albumi">📷 Albumi</a> <a href="#upoznavanja">💌 Upoznavanja</a> <a href="#statistika">📊 Statistika</a> <a href="#smajlici">😊 Smajlići</a> <a href="#podesavanja">⚙️ Podešavanja</a></div>
+<img class="pocetna-linija" src="https://divljakusica.in/line1.gif" alt="">
+<div class="pocetna-mali-tekst">Mackica Chat</div>
+</main>
+<script>
+const nick = sessionStorage.getItem('mackicaNick');
+const id = sessionStorage.getItem('mackicaId');
+if (nick) document.getElementById('korisnik-nick').textContent = nick;
+if (id) document.getElementById('korisnik-id').textContent = id;
+</script>
+</body>
+</html>
