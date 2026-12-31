@@ -328,3 +328,27 @@ body { overflow-x:hidden; }
   .mackica-galerija-stavka img { height:105px; }
   .mackica-statistika { font-size:14px; }
 }
+
+
+/* Izgled nickova u razglasima */
+.razglas-autor { font-weight:bold; }
+.nick-stil-default { color:inherit; }
+.nick-stil-crvena { color:#c00000; }
+.nick-stil-plava { color:#0645ad; }
+.nick-stil-zelena { color:#087a28; }
+.nick-stil-ljubicasta { color:#7834a5; }
+.nick-stil-roze { color:#d12b83; }
+.nick-stil-narandzasta { color:#d45b00; }
+.nick-stil-tirkizna { color:#008b8b; }
+.nick-stil-zlatna { color:#a47700; }
+.nick-stil-gradient {
+  color:#d12b83;
+  background:linear-gradient(90deg,#e32675 0%,#8b42bd 50%,#167ac6 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.izgled-nicka-lista { text-align:left; margin:14px 0; }
+.izgled-nicka-lista p { margin:8px 0; }
+.izgled-nicka-lista a { font-family:"Times New Roman",Times,serif; }
+.izgled-nicka-primer { margin:12px 0; padding:8px; border:1px ridge #b69a72; background:rgba(255,255,255,.45); }
