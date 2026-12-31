@@ -191,7 +191,7 @@ try {
         $password = is_string($body['password'] ?? null) ? $body['password'] : '';
         if ($input === '' || $password === '' || strlen($password) > 100) odgovor(['greska' => 'Upišite nick ili ID i password.'], 400);
         $byId = preg_match('/^\d+$/', $input);
-        $r = db_exec('SELECT id,nick,password_hash,salt FROM users WHERE ' . ($byId ? 'id' : 'nick_key') . '=?', [$byId ? (int)$input : nick_key($input)]);
+        $r = db_exec('SELECT id,nick,pol,password_hash,salt FROM users WHERE ' . ($byId ? 'id' : 'nick_key') . '=?', [$byId ? (int)$input : nick_key($input)]);
         $user = $r['rows'][0] ?? null;
         $valid = false;
         if ($user) {
@@ -206,11 +206,12 @@ try {
         session_regenerate_id(true);
         $_SESSION['mackica_id'] = (int)$user['id'];
         $_SESSION['mackica_nick'] = (string)$user['nick'];
+        $_SESSION['mackica_pol'] = (string)$user['pol'];
         db_exec("CREATE TABLE IF NOT EXISTS mackica_user_settings (user_id INTEGER PRIMARY KEY, theme TEXT NOT NULL DEFAULT 'klasik', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         $savedTheme = db_exec('SELECT theme FROM mackica_user_settings WHERE user_id=?', [(int)$user['id']])['rows'][0]['theme'] ?? 'klasik';
         $allowedThemes = ['klasik','bombona','menta','lavanda','nebo','zalazak'];
         $_SESSION['mackica_theme'] = in_array($savedTheme, $allowedThemes, true) ? $savedTheme : 'klasik';
-        odgovor(['id' => (int)$user['id'], 'nick' => $user['nick'], 'token' => $token]);
+        odgovor(['id' => (int)$user['id'], 'nick' => $user['nick'], 'pol' => $user['pol'], 'token' => $token]);
     }
 
     if ($action === 'setup' && $_SERVER['REQUEST_METHOD'] === 'GET') {
