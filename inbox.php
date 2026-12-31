@@ -30,7 +30,7 @@ async function ucitaj(){
  }
  if(!poruke.length){lista.textContent='Sanduče je prazno.';return;}
  if(id){
-  const vlasnik=Number(d.uid)===1 || uid===1;
+  const vlasnik=uid===1;
   const x=poruke.find(p=>String(p.id)===id && (vlasnik || Number(p.recipient_id)===uid || Number(p.sender_id)===uid));
   if(!x){lista.textContent='Poruka nije pronađena.';return;}
   const dolazna=Number(x.recipient_id)===uid;
