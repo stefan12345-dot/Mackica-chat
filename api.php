@@ -240,6 +240,26 @@ try {
         odgovor(['uspesno' => true], 201);
     }
 
+    if ($action === 'razglas_update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        if ((int)$u['id'] !== 1) odgovor(['greska' => 'Samo vlasnik chata može menjati razglase.'], 403);
+        $id = (int)($body['id'] ?? 0);
+        $message = tekst($body['poruka'] ?? '');
+        if ($id < 1 || $message === '' || ulen($message) > 1000) odgovor(['greska' => 'Unesite ispravan razglas (najviše 1000 znakova).'], 400);
+        $updated = db_exec('UPDATE chat_broadcasts SET message=? WHERE id=?', [$message,$id]);
+        if ($updated['affected_row_count'] < 1) odgovor(['greska' => 'Razglas nije pronađen.'], 404);
+        odgovor(['uspesno' => true]);
+    }
+
+    if ($action === 'razglas_delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        if ((int)$u['id'] !== 1) odgovor(['greska' => 'Samo vlasnik chata može brisati razglase.'], 403);
+        $id = (int)($body['id'] ?? 0);
+        if ($id < 1) odgovor(['greska' => 'Neispravan ID razglasa.'], 400);
+        $deleted = db_exec('DELETE FROM chat_broadcasts WHERE id=?', [$id]);
+        if ($deleted['affected_row_count'] < 1) odgovor(['greska' => 'Razglas nije pronađen.'], 404);
+        odgovor(['uspesno' => true]);
+    }
+
+
     if ($action === 'obavestenja' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $r = db_exec("SELECT a.id,a.title,a.body,a.created_at,a.author_nick,CASE WHEN EXISTS (SELECT 1 FROM announcement_reads ar WHERE ar.announcement_id=a.id AND ar.user_id=?) THEN 1 ELSE 0 END AS procitano FROM announcements a WHERE a.audience='all' OR EXISTS (SELECT 1 FROM announcement_recipients ap WHERE ap.announcement_id=a.id AND ap.user_id=?) ORDER BY a.id DESC", [(int)$u['id'],(int)$u['id']]);
         odgovor(['obavestenja' => $r['rows']]);
