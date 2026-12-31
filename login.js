@@ -18,9 +18,9 @@ loginForm.addEventListener('submit', async (event) => {
     const podaci = await odgovor.json();
     if (!odgovor.ok) throw new Error(podaci.greska);
 
-    loginMessage.textContent = `Dobrodošli, ${podaci.nick}! Vaš ID je ${podaci.id}.`;
-    loginMessage.className = 'captcha-message success';
-    document.getElementById('password').value = '';
+    sessionStorage.setItem('mackicaNick', podaci.nick);
+    sessionStorage.setItem('mackicaId', String(podaci.id));
+    window.location.href = 'pocetna.html';
   } catch (err) {
     loginMessage.textContent = err.message;
     loginMessage.className = 'captcha-message error';
