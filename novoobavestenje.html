@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="sr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Novo obaveštenje - Mackica Chat</title><link rel="stylesheet" href="css.css"></head>
+<body>
+<main class="mackica-panel">
+  <div style="text-align:center"><a href="pocetna.html">Početna</a> <a href="obavestenja.html">Obaveštenja</a></div>
+  <h1>Novo obaveštenje</h1>
+  <form id="objava-form" hidden>
+    <label for="naslov">Naslov obaveštenja</label>
+    <input id="naslov" maxlength="120" required>
+    <label for="sadrzaj">Tekst obaveštenja</label>
+    <textarea id="sadrzaj" maxlength="10000" required></textarea>
+    <button type="submit">Objavi obaveštenje</button>
+    <p id="objava-status" aria-live="polite"></p>
+  </form>
+  <p id="pristup-status">Provera pristupa...</p>
+</main>
+<script>
+const token=sessionStorage.getItem('mackicaToken');
+const uid=Number(sessionStorage.getItem('mackicaId'));
+const form=document.getElementById('objava-form');
+const status=document.getElementById('pristup-status');
+if(!token){status.textContent='Prijavite se da biste objavili obaveštenje.';}
+else if(uid!==1){status.textContent='Samo vlasnik chata može objavljivati obaveštenja.';}
+else{form.hidden=false;status.textContent='';}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const poruka=document.getElementById('objava-status');
+ const dugme=form.querySelector('button');dugme.disabled=true;poruka.textContent='Objavljivanje...';
+ try{
+  const r=await fetch('/api/obavestenja',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({naslov:document.getElementById('naslov').value,sadrzaj:document.getElementById('sadrzaj').value})});
+  const d=await r.json();if(!r.ok)throw new Error(d.greska||'Greška pri objavljivanju.');
+  poruka.textContent='Obaveštenje je objavljeno.';form.reset();
+ }catch(err){poruka.textContent=err.message||'Greška.';}
+ finally{dugme.disabled=false;}
+});
+</script>
+</body></html>
