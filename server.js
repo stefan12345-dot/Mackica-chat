@@ -183,7 +183,8 @@ app.get('/api/inbox', traziPrijavu, async (req, res) => {
 });
 app.post('/api/inbox', traziPrijavu, async (req, res) => {
   const kome = tekst(req.body?.kome), body = tekst(req.body?.poruka);
-  if (!kome || !body || body.length > 5000) return res.status(400).json({ greska: 'Unesite  if (kome === '@') {
+  if (!kome || !body || body.length > 5000) return res.status(400).json({ greska: 'Unesite primaoca i tekst poruke (najviše 5000 znakova).' });
+  if (kome === '@') {
     const korisnici = await db.execute({ sql: 'SELECT id FROM users WHERE id <> ?', args: [req.korisnik.id] });
     for (const korisnik of korisnici.rows) {
       await db.execute({
@@ -198,7 +199,6 @@ app.post('/api/inbox', traziPrijavu, async (req, res) => {
   const primalac = r.rows[0];
   if (!primalac) return res.status(404).json({ greska: 'Korisnik nije pronađen.' });
   await db.execute({ sql: 'INSERT INTO inbox_messages (sender_id, sender_nick, recipient_id, body) VALUES (?, ?, ?, ?)', args: [req.korisnik.id, req.korisnik.nick, Number(primalac.id), body] });
-  res.status(201).json({ uspesno: true });
   res.status(201).json({ uspesno: true });
 });
 app.post('/api/inbox/:id/procitano', traziPrijavu, async (req, res) => {
