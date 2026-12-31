@@ -160,16 +160,40 @@ app.post('/api/login', ogranici('login', 10, 5 * 60_000), async (req, res) => {
 app.get('/api/obavestenja', traziPrijavu, async (req, res) => {
   const r = await db.execute({ sql: `SELECT a.id, a.title, a.body, a.created_at, a.author_nick,
     CASE WHEN ar.user_id IS NULL THEN 0 ELSE 1 END AS procitano
-    FROM announcements a LEFT JOIN announcement_reads ar ON ar.announcement_id=a.id AND ar.user_id=?
-    ORDER BY a.id DESC`, args: [req.korisnik.id] });
+    FROM announcements a
+    LEFT JOIN announcement_reads ar ON ar.announcement_id=a.id AND ar.user_id=?
+    WHERE a.audience='all' OR EXISTS (
+      SELECT 1 FROM announcement_recipients ap WHERE ap.announcement_id=a.id AND ap.user_id=?
+    )
+    ORDER BY a.id DESC`, args: [req.korisnik.id, req.korisnik.id] });
   res.json({ obavestenja: r.rows });
+});
+app.get('/api/obavestenja/korisnici', traziPrijavu, async (req, res) => {
+  if (req.korisnik.id !== 1) return res.status(403).json({ greska: 'Nemate dozvolu.' });
+  const r = await db.execute({ sql: 'SELECT id, nick FROM users ORDER BY nick COLLATE NOCASE' });
+  res.json({ korisnici: r.rows });
 });
 app.post('/api/obavestenja', traziPrijavu, async (req, res) => {
   if (req.korisnik.id !== 1) return res.status(403).json({ greska: 'Samo vlasnik chata može objavljivati obaveštenja.' });
   const naslov = tekst(req.body?.naslov), sadrzaj = tekst(req.body?.sadrzaj);
+  const publika = req.body?.publika === 'izabrani' ? 'izabrani' : 'svi';
+  const trazeni = Array.isArray(req.body?.korisnici) ? [...new Set(req.body.korisnici.map(Number).filter(Number.isSafeInteger))] : [];
   if (!naslov || naslov.length > 120 || !sadrzaj || sadrzaj.length > 10000)
     return res.status(400).json({ greska: 'Unesite naslov i tekst obaveštenja.' });
-  await db.execute({ sql: 'INSERT INTO announcements (title, body, author_id, author_nick) VALUES (?, ?, ?, ?)', args: [naslov, sadrzaj, req.korisnik.id, req.korisnik.nick] });
+  if (publika === 'izabrani' && !trazeni.length)
+    return res.status(400).json({ greska: 'Izaberite bar jednog korisnika.' });
+  if (publika === 'izabrani') {
+    const provera = await db.execute({ sql: `SELECT id FROM users WHERE id IN (${trazeni.map(() => '?').join(',')})`, args: trazeni });
+    if (provera.rows.length !== trazeni.length) return res.status(400).json({ greska: 'Neki izabrani korisnici ne postoje.' });
+  }
+  const audience = publika === 'svi' ? 'all' : 'selected';
+  const r = await db.execute({ sql: 'INSERT INTO announcements (title, body, author_id, author_nick, audience) VALUES (?, ?, ?, ?, ?) RETURNING id', args: [naslov, sadrzaj, req.korisnik.id, req.korisnik.nick, audience] });
+  const announcementId = Number(r.rows[0].id);
+  if (audience === 'selected') {
+    for (const userId of trazeni) {
+      await db.execute({ sql: 'INSERT INTO announcement_recipients (announcement_id, user_id) VALUES (?, ?)', args: [announcementId, userId] });
+    }
+  }
   res.status(201).json({ uspesno: true });
 });
 app.post('/api/obavestenja/:id/procitano', traziPrijavu, async (req, res) => {
@@ -227,7 +251,16 @@ async function start() {
   )`);
   await db.execute(`CREATE TABLE IF NOT EXISTS announcements (
     id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, body TEXT NOT NULL,
-    author_id INTEGER NOT NULL, author_nick TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    author_id INTEGER NOT NULL, author_nick TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    audience TEXT NOT NULL DEFAULT 'all'
+  )`);
+  const koloneObavestenja = await db.execute('PRAGMA table_info(announcements)');
+  if (!koloneObavestenja.rows.some(k => k.name === 'audience')) {
+    await db.execute("ALTER TABLE announcements ADD COLUMN audience TEXT NOT NULL DEFAULT 'all'");
+  }
+  await db.execute(`CREATE TABLE IF NOT EXISTS announcement_recipients (
+    announcement_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+    PRIMARY KEY (announcement_id, user_id)
   )`);
   await db.execute(`CREATE TABLE IF NOT EXISTS announcement_reads (
     announcement_id INTEGER NOT NULL, user_id INTEGER NOT NULL, PRIMARY KEY (announcement_id, user_id)
