@@ -163,3 +163,14 @@ a:hover {
 .mackica-panel textarea { min-height:120px; }
 @media(max-width:600px) { .mackica-panel { width:100%; max-width:100%; margin:0; } }
 
+
+
+/* Razglasi - retro stranica */
+.razglasi-lista { margin:12px 0; text-align:left; }
+.razglas-stavka { margin:10px 0; padding:8px; border:2px ridge #b69a72; background:#fff8e8; }
+.razglas-stavka p { margin:6px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.razglas-meta { font-size:12px; color:#68406d; }
+.razglas-forma { margin:14px 0; padding:10px; border:2px ridge #8d6d46; background:rgba(255,255,255,.45); }
+.razglas-forma input { box-sizing:border-box; width:100%; max-width:100%; padding:7px; }
+.razglas-forma button { margin-top:8px; }
+.razglas-poruka { min-height:1.2em; }
