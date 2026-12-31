@@ -9,6 +9,7 @@
 <body>
 <main class="pocetna-page">
 <div class="pocetna-top">www.mackicachat.iz.rs</div>
+<nav class="mackica-nav"><a href="obavestenja.html">Obaveštenja <span class="mackica-alert" id="badge-obavestenja" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10M10 16v.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span></a><a href="inbox.html">Inbox <span class="mackica-alert" id="badge-inbox" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10M10 16v.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span></a></nav>
 <div class="pocetna-datum" id="pocetna-datum"></div>
 <div class="pocetna-praznik" id="pocetna-praznik"></div>
 <img class="pocetna-linija" src="https://divljakusica.in/line1.gif" alt="">
@@ -16,8 +17,7 @@
 <img class="pocetna-welcome" src="https://i8.glitter-graphics.org/pub/947/947588nhoc9uceak.gif" alt="Welcome">
 <div class="pocetna-pozdrav">Dobro došao/la, <span id="korisnik-nick">gost</span>!<div class="pocetna-mali-tekst">Tvoj ID: <span id="korisnik-id">—</span></div></div>
 
-<div class="pocetna-naslov-trake" id="obavestenja">Obaveštenja</div>
-<div class="pocetna-sadrzaj">Ovde će se prikazivati obaveštenja administracije.</div>
+
 <img class="pocetna-linija" src="https://divljakusica.in/line1.gif" alt="">
 
 
@@ -34,6 +34,20 @@ const nick = sessionStorage.getItem('mackicaNick');
 const id = sessionStorage.getItem('mackicaId');
 if (nick) document.getElementById('korisnik-nick').textContent = nick;
 if (id) document.getElementById('korisnik-id').textContent = id;
+
+async function osveziOznake() {
+  const token = sessionStorage.getItem('mackicaToken');
+  if (!token) return;
+  try {
+    const [a, m] = await Promise.all([
+      fetch('/api/obavestenja', { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json()),
+      fetch('/api/inbox', { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json())
+    ]);
+    document.getElementById('badge-obavestenja').hidden = !(a.obavestenja || []).some(x => !Number(x.procitano));
+    document.getElementById('badge-inbox').hidden = !(m.poruke || []).some(x => Number(x.recipient_id) === Number(id) && !x.read_at);
+  } catch {}
+}
+osveziOznake();
 
 // Datum i vreme po vremenskoj zoni Srbije.
 const datumElement = document.getElementById('pocetna-datum');
