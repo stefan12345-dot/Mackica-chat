@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
+if (is_file(__DIR__ . '/vendor/autoload.php')) require_once __DIR__ . '/vendor/autoload.php';
 
 function odgovor(array $data, int $status = 200): never {
     http_response_code($status);
@@ -99,7 +100,7 @@ function telo(): array {
     return is_array($data) ? $data : [];
 }
 function tekst($v): string { return is_string($v) ? trim($v) : ''; }
-function ulen(string $s): int { return function_exists('mb_strlen') ? ulen($s, 'UTF-8') : strlen($s); }
+function ulen(string $s): int { return function_exists('mb_strlen') ? mb_strlen($s, 'UTF-8') : strlen($s); }
 function nick_key(string $nick): string {
     if (class_exists('Normalizer')) $nick = Normalizer::normalize($nick, Normalizer::FORM_C) ?: $nick;
     return function_exists('mb_strtolower') ? mb_strtolower($nick, 'UTF-8') : strtolower($nick);
@@ -122,7 +123,7 @@ function zahtev_prijavu(): array {
     return $u;
 }
 function provera_nicka(string $nick): ?string {
-    if (ulen($nick, 'UTF-8') < 2 || ulen($nick, 'UTF-8') > 20) return 'Nick mora imati od 2 do 20 znakova.';
+    if (ulen($nick) < 2 || ulen($nick) > 20) return 'Nick mora imati od 2 do 20 znakova.';
     if (preg_match('/^\d+$/', $nick)) return 'Nick ne može biti samo broj (brojevi su rezervisani za ID).';
     return null;
 }
