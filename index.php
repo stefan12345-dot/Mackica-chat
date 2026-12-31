@@ -130,7 +130,14 @@ async function osveziRazglas(){
   const tekst=document.getElementById('mackica-razglas-tekst');
   if(!r.ok || !tekst)return;
   const najnoviji=(d.razglasi||[])[0];
-  tekst.textContent=najnoviji ? najnoviji.message : 'Dobro došli na Mackica Chat!';
+  tekst.replaceChildren();
+  if (!najnoviji) { tekst.textContent='Dobro došli na Mackica Chat!'; return; }
+  const autor=document.createElement('span');
+  autor.className='razglas-autor nick-stil-'+(najnoviji.nick_style||'default');
+  autor.textContent=najnoviji.author_nick||'Administracija';
+  const poruka=document.createElement('span');
+  poruka.textContent=': '+najnoviji.message;
+  tekst.append(autor,poruka);
  }catch{}
 }
 osveziRazglas();
