@@ -10,6 +10,13 @@
     <input id="naslov" maxlength="120" required>
     <label for="sadrzaj">Tekst obaveštenja</label>
     <input id="sadrzaj" type="text" maxlength="10000" required>
+    <p>Ko treba da dobije obaveštenje?</p>
+    <label><input type="radio" name="publika" value="svi" checked> Svi korisnici</label>
+    <label><input type="radio" name="publika" value="izabrani"> Samo izabrani korisnici</label>
+    <div id="izbor-korisnika" hidden>
+      <p>Izaberi korisnike:</p>
+      <div id="lista-korisnika">Učitavanje korisnika...</div>
+    </div>
     <button type="submit">Objavi obaveštenje</button>
     <p id="objava-status" aria-live="polite"></p>
   </form>
@@ -20,15 +27,44 @@ const token=sessionStorage.getItem('mackicaToken');
 const uid=Number(sessionStorage.getItem('mackicaId'));
 const form=document.getElementById('objava-form');
 const status=document.getElementById('pristup-status');
+const izbor=document.getElementById('izbor-korisnika');
+const lista=document.getElementById('lista-korisnika');
 if(!token){status.textContent='Prijavite se da biste objavili obaveštenje.';}
 else if(uid!==1){status.textContent='Samo vlasnik chata može objavljivati obaveštenja.';}
-else{form.hidden=false;status.textContent='';}
+else{
+  form.hidden=false;
+  status.textContent='';
+  ucitajKorisnike();
+}
+document.querySelectorAll('input[name="publika"]').forEach(radio=>{
+  radio.addEventListener('change',()=>{
+    izbor.hidden=document.querySelector('input[name="publika"]:checked').value!=='izabrani';
+  });
+});
+async function ucitajKorisnike(){
+  try{
+    const r=await fetch('/api/obavestenja/korisnici',{headers:{Authorization:'Bearer '+token}});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.greska||'Ne mogu da učitam korisnike.');
+    lista.replaceChildren();
+    d.korisnici.forEach(k=>{
+      const label=document.createElement('label');
+      const check=document.createElement('input');
+      check.type='checkbox';check.name='korisnici';check.value=k.id;
+      label.append(check,document.createTextNode(' '+k.nick+' (ID: '+k.id+')'));
+      lista.append(label,document.createElement('br'));
+    });
+    if(!d.korisnici.length)lista.textContent='Nema registrovanih korisnika.';
+  }catch(err){lista.textContent=err.message;}
+}
 form.addEventListener('submit',async e=>{
  e.preventDefault();
  const poruka=document.getElementById('objava-status');
- const dugme=form.querySelector('button');dugme.disabled=true;poruka.textContent='Objavljivanje...';
+ const dugme=form.querySelector('button[type="submit"]');dugme.disabled=true;poruka.textContent='Objavljivanje...';
+ const publika=document.querySelector('input[name="publika"]:checked').value;
+ const korisnici=[...form.querySelectorAll('input[name="korisnici"]:checked')].map(x=>Number(x.value));
  try{
-  const r=await fetch('/api/obavestenja',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({naslov:document.getElementById('naslov').value,sadrzaj:document.getElementById('sadrzaj').value})});
+  const r=await fetch('/api/obavestenja',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({naslov:document.getElementById('naslov').value,sadrzaj:document.getElementById('sadrzaj').value,publika,korisnici})});
   const d=await r.json();if(!r.ok)throw new Error(d.greska||'Greška pri objavljivanju.');
   location.href='uspeh.html?tip=obavestenje';
  }catch(err){poruka.textContent=err.message||'Greška.';}
