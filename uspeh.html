@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Uspešno - Mackica Chat</title><link rel="stylesheet" href="css.css"></head>
 <body><main class="mackica-panel" style="text-align:center">
-<div><a href="pocetna.html">Početna</a> <a href="inbox.html">Inbox</a> <a href="obavestenja.html">Obaveštenja</a></div>
+<div><button type="button" onclick="location.href='pocetna.html'">Početna</button> <button type="button" onclick="location.href='inbox.html'">Inbox</button> <button type="button" onclick="location.href='obavestenja.html'">Obaveštenja</button></div>
 <h1>Uspešno!</h1><p id="poruka">Radnja je uspešno izvršena.</p>
-<p><a id="nastavi" href="pocetna.html">Nastavi</a></p>
+<p><button id="nastavi" type="button">Nastavi</button></p>
 </main>
 <script>
 const tip=new URLSearchParams(location.search).get('tip');
@@ -16,6 +16,6 @@ const poruke={
 };
 const podatak=poruke[tip]||['Radnja je uspešno izvršena.','pocetna.html','Nastavi'];
 document.getElementById('poruka').textContent=podatak[0];
-document.getElementById('nastavi').href=podatak[1];
+document.getElementById('nastavi').onclick=()=>location.href=podatak[1];
 document.getElementById('nastavi').textContent=podatak[2];
 </script></body></html>
