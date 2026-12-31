@@ -105,3 +105,37 @@ a {
 @media (max-width: 600px) {
     .page2 {width: 100%;}
 }
+
+/* Pocetna stranica */
+.pocetna-page {
+  width: 800px;
+  max-width: calc(100% - 20px);
+  margin: 12px auto;
+  padding: 12px;
+  box-sizing: border-box;
+  background-color: papayawhip;
+  border: 2px ridge #b69a72;
+  border-radius: 8px;
+}
+.pocetna-top { margin: 4px 0 10px; line-height: 1.8; }
+.pocetna-top a, .pocetna-links a { display: inline-block; margin: 2px 3px; }
+.pocetna-razglas {
+  margin: 12px 0; padding: 5px; border-top: 2px ridge #8d6d46;
+  border-bottom: 2px ridge #8d6d46; background: rgba(255,255,255,.45);
+  color: #56346c; font-weight: bold;
+}
+.pocetna-welcome { display: block; width: 300px; max-width: 90%; height: auto; margin: 12px auto; }
+.pocetna-pozdrav { margin: 8px 0; color: #68406d; font-weight: bold; }
+.pocetna-linija { width: 100%; height: 3px; margin: 12px auto; }
+.pocetna-naslov-trake {
+  margin: 12px 0 8px; padding: 4px; border: 2px ridge #777;
+  background-color: #168b18; color: #fff4c9; font-weight: bold;
+}
+.pocetna-sadrzaj { margin: 8px auto 14px; line-height: 1.8; }
+.pocetna-sadrzaj a { margin: 2px 3px; }
+.pocetna-mali-tekst { font-size: 13px; }
+@media (max-width: 600px) {
+  .pocetna-page { width: 100%; max-width: 100%; margin: 0; padding: 8px; border-radius: 0; }
+  .pocetna-top, .pocetna-sadrzaj { line-height: 1.6; }
+  .pocetna-welcome { width: 240px; }
+}
