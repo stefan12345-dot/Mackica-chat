@@ -266,6 +266,23 @@ try {
         $r = db_exec('SELECT id,sender_id,sender_nick,recipient_id,body,created_at,read_at FROM inbox_messages WHERE recipient_id=? OR sender_id=? ORDER BY id DESC', [(int)$u['id'],(int)$u['id']]);
         odgovor(['poruke' => $r['rows']]);
     }
+    if ($action === 'inbox_photo_create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $to = tekst($body['kome'] ?? '');
+        $photo = tekst($body['slika'] ?? '');
+        if ($to === '' || $photo === '') odgovor(['greska' => 'Unesite primaoca i izaberite fotografiju.'], 400);
+        if (!preg_match('/^data:image\/(jpeg|png|gif|webp);base64,([A-Za-z0-9+\/=]+)$/', $photo, $match)) odgovor(['greska' => 'Dozvoljene su JPG, PNG, GIF i WEBP slike.'], 400);
+        $binary = base64_decode($match[2], true);
+        if ($binary === false || strlen($binary) > 1024 * 1024) odgovor(['greska' => 'Slika može imati najviše 1 MB.'], 400);
+        $detected = (new finfo(FILEINFO_MIME_TYPE))->buffer($binary);
+        $mimeMap = ['image/jpeg' => 'jpeg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
+        if (!isset($mimeMap[$detected]) || $mimeMap[$detected] !== $match[1]) odgovor(['greska' => 'Datoteka nije ispravna slika.'], 400);
+        $photoBody = 'MACKICA_PHOTO:' . $photo;
+        $byId = preg_match('/^\\d+$/', $to);
+        $recipient = db_exec('SELECT id,nick FROM users WHERE ' . ($byId ? 'id' : 'nick_key') . '=?', [$byId ? (int)$to : nick_key($to)])['rows'][0] ?? null;
+        if (!$recipient) odgovor(['greska' => 'Korisnik nije pronađen.'], 404);
+        db_exec('INSERT INTO inbox_messages (sender_id,sender_nick,recipient_id,body) VALUES (?,?,?,?)', [(int)$u['id'],$u['nick'],(int)$recipient['id'],$photoBody]);
+        odgovor(['uspesno' => true], 201);
+    }
     if ($action === 'inbox_create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $to = tekst($body['kome'] ?? '');
         $message = tekst($body['poruka'] ?? '');
