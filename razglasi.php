@@ -57,7 +57,7 @@ async function ucitajRazglase() {
       lista.textContent = 'Trenutno nema objavljenih razglasa.';
       return;
     }
-    lista.innerHTML = items.map(x => '<article class="razglas-stavka"><div class="razglas-meta">Razglas #'+Number(x.id)+' • '+bezbedanTekst(x.author_nick)+' • '+bezbedanTekst(x.created_at)+'</div><p>'+bezbedanTekst(x.message)+'</p>' + (Number(sessionStorage.getItem('mackicaId')) === 1 ? '<div class="razglas-akcije"><button type="button" onclick="location.href=\'izmenirazglas.php?id='+Number(x.id)+'\'">Izmeni</button> <button type="button" onclick="obrisiRazglas('+Number(x.id)+')">Obriši</button></div>' : '') + '</article>').join('');
+    lista.innerHTML = items.map(x => '<article class="razglas-stavka"><div class="razglas-meta">Razglas #'+Number(x.id)+' • <span class="razglas-autor nick-stil-'+bezbedanTekst(x.nick_style||'default')+'">'+bezbedanTekst(x.author_nick)+'</span> • '+bezbedanTekst(x.created_at)+'</div><p>'+bezbedanTekst(x.message)+'</p>' + (Number(sessionStorage.getItem('mackicaId')) === 1 ? '<div class="razglas-akcije"><button type="button" onclick="location.href=\'izmenirazglas.php?id='+Number(x.id)+'\'">Izmeni</button> <button type="button" onclick="obrisiRazglas('+Number(x.id)+')">Obriši</button></div>' : '') + '</article>').join('');
   } catch(err) {
     lista.textContent = 'Ne mogu da učitam razglase: ' + (err instanceof TypeError ? 'pregledač ne može da uspostavi vezu sa api.php (NetworkError). Proveri da li je PHP aplikacija redeploy-ovana.' : err.message);
   }
