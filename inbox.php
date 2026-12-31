@@ -45,6 +45,22 @@ async function ucitaj(){
   const tekst=document.createElement('div');
   if(typeof x.body==='string' && x.body.startsWith('MACKICA_PHOTO:data:image/')){
    const slika=document.createElement('img');slika.src=x.body.slice('MACKICA_PHOTO:'.length);slika.alt='Foto pismo';slika.style.maxWidth='100%';slika.style.maxHeight='600px';slika.style.height='auto';slika.style.border='1px solid #b69a72';tekst.append(slika);
+   if(Number(x.sender_id)===uid){
+    const javno=document.createElement('p');
+    const oznaka=document.createElement('input');oznaka.type='checkbox';oznaka.checked=Number(x.is_public)===1;oznaka.id='foto-javno';oznaka.style.width='auto';oznaka.style.marginRight='6px';
+    const opis=document.createElement('label');opis.htmlFor='foto-javno';opis.textContent='Prikaži ovu fotografiju na početnoj stranici';
+    const statusJavno=document.createElement('small');statusJavno.style.display='block';statusJavno.textContent=oznaka.checked?'Fotografija je javna.':'Fotografija je privatna.';
+    oznaka.addEventListener('change',async()=>{
+     oznaka.disabled=true;
+     try{
+      const odgovor=await fetch('/api.php?action=photo_visibility',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({id:Number(x.id),javno:oznaka.checked})});
+      const podaci=await odgovor.json();if(!odgovor.ok)throw new Error(podaci.greska||'Čuvanje nije uspelo.');
+      x.is_public=oznaka.checked?1:0;statusJavno.textContent=oznaka.checked?'Fotografija je javna.':'Fotografija je privatna.';
+     }catch(err){oznaka.checked=!oznaka.checked;statusJavno.textContent=err.message||'Greška pri čuvanju.';}
+     finally{oznaka.disabled=false;}
+    });
+    javno.append(oznaka,opis,statusJavno);tekst.append(javno);
+   }
   }else{tekst.style.whiteSpace='pre-wrap';tekst.textContent=x.body;}
   const nazad=document.createElement('p');const link=document.createElement('button');link.type='button';link.textContent='← Nazad u sanduče';link.onclick=()=>location.href='inbox.php';nazad.append(link);
   if(vlasnik){
