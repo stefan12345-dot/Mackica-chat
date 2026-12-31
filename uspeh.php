@@ -1,6 +1,8 @@
+<?php session_start(); ?>
 <!doctype html>
 <html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Uspešno - Mackica Chat</title><link rel="stylesheet" href="css.css"></head>
-<body><main class="mackica-panel" style="text-align:center">
+<?php $mackicaTema = $_SESSION['mackica_theme'] ?? 'klasik'; $mackicaTeme = ['klasik','bombona','menta','lavanda','nebo','zalazak']; if (!in_array($mackicaTema, $mackicaTeme, true)) $mackicaTema = 'klasik'; ?>
+<body class="mackica-tema-<?= htmlspecialchars($mackicaTema, ENT_QUOTES, 'UTF-8') ?>"><main class="mackica-panel" style="text-align:center">
 <div><button type="button" onclick="location.href='pocetna.php'">Početna</button> <button type="button" onclick="location.href='inbox.php'">Inbox</button> <button type="button" onclick="location.href='obavestenja.php'">Obaveštenja</button></div>
 <h1>Uspešno!</h1><p id="poruka">Radnja je uspešno izvršena.</p>
 <p><button id="nastavi" type="button">Nastavi</button></p>
