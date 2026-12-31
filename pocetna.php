@@ -52,8 +52,8 @@ async function osveziOznake() {
   if (!token) return;
   try {
     const [a, m] = await Promise.all([
-      fetch('/api.php?action=obavestenja', { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json()),
-      fetch('/api.php?action=inbox', { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json())
+      fetch('api.php?action=obavestenja', { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json()),
+      fetch('api.php?action=inbox', { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json())
     ]);
     document.getElementById('badge-obavestenja').hidden = !(a.obavestenja || []).some(x => !Number(x.procitano));
     document.getElementById('badge-inbox').hidden = !(m.poruke || []).some(x => Number(x.recipient_id) === Number(id) && !x.read_at);
@@ -142,7 +142,7 @@ setInterval(osveziDatumIVreme, 1000);
 (function(){
  const token=sessionStorage.getItem('mackicaToken');
  if(!token)return;
- const ping=()=>fetch('/api.php?action=presence',{method:'POST',headers:{Authorization:'Bearer '+token}}).catch(()=>{});
+ const ping=()=>fetch('api.php?action=presence',{method:'POST',headers:{Authorization:'Bearer '+token}}).catch(()=>{});
  ping();setInterval(ping,15000);
 })();
 </script>
