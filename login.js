@@ -20,6 +20,7 @@ loginForm.addEventListener('submit', async (event) => {
 
     sessionStorage.setItem('mackicaNick', podaci.nick);
     sessionStorage.setItem('mackicaId', String(podaci.id));
+    sessionStorage.setItem('mackicaToken', podaci.token);
     window.location.href = 'pocetna.html';
   } catch (err) {
     loginMessage.textContent = err.message;
