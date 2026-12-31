@@ -14,7 +14,8 @@ $isOwner = (int)$_SESSION['mackica_id'] === 1;
 <title>Mackica Chat - Razglasi</title>
 <link rel="stylesheet" href="css.css?v=4">
 </head>
-<body>
+<?php $mackicaTema = $_SESSION['mackica_theme'] ?? 'klasik'; $mackicaTeme = ['klasik','bombona','menta','lavanda','nebo','zalazak']; if (!in_array($mackicaTema, $mackicaTeme, true)) $mackicaTema = 'klasik'; ?>
+<body class="mackica-tema-<?= htmlspecialchars($mackicaTema, ENT_QUOTES, 'UTF-8') ?>">
 <script>
 if (!sessionStorage.getItem('mackicaToken')) location.replace('index.php');
 </script>
