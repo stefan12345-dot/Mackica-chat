@@ -59,7 +59,10 @@ async function osveziOznake() {
     document.getElementById('badge-inbox').hidden = !(m.poruke || []).some(x => Number(x.recipient_id) === Number(id) && !x.read_at);
   } catch {}
 }
+// Oznake se osvežavaju i dok je početna otvorena, da se uklone čim se poruke pročitaju.
 osveziOznake();
+setInterval(osveziOznake, 5000);
+window.addEventListener('pageshow', osveziOznake);
 
 // Datum i vreme po vremenskoj zoni Srbije.
 const datumElement = document.getElementById('pocetna-datum');
