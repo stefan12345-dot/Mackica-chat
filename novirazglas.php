@@ -24,7 +24,7 @@ if (!sessionStorage.getItem('mackicaToken') || Number(sessionStorage.getItem('ma
 </script>
 <main class="mackica-panel">
 <h1>Objavi novi razglas</h1>
-<p style="text-align:center"><a href="razglasi.php">← Nazad na razglase</a></p>
+<p style="text-align:center"><button type="button" onclick="location.href='razglasi.php'">← Nazad na razglase</button></p>
 <form class="razglas-forma" id="novi-razglas">
 <strong>Tekst razglasa</strong><br>
 <input id="tekst-razglasa" type="text" maxlength="1000" placeholder="Upiši poruku administracije..." required>
