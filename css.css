@@ -148,18 +148,6 @@ a {
 .mackica-panel { width:800px; max-width:calc(100% - 24px); box-sizing:border-box; margin:14px auto; padding:12px; text-align:left; background:papayawhip; border:2px ridge #b69a72; }
 .mackica-panel h1 { text-align:center; font-size:22px; color:#68406d; }
 
-/* Poruke i obaveštenja: obični tekstualni linkovi */
-#lista-pisama a,
-#lista-obavestenja a {
-  display: inline;
-  margin: 0;
-  padding: 0;
-  color: #0000ee;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  text-decoration: underline;
-}
 
 .mackica-panel input, .mackica-panel textarea { box-sizing:border-box; width:100%; max-width:100%; margin:5px 0 10px; padding:8px; }
 .mackica-panel textarea { min-height:120px; }
