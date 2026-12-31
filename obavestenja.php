@@ -23,6 +23,10 @@ async function ucitaj(){
  const r=await fetch('/api.php?action=obavestenja',{headers:{Authorization:'Bearer '+token}});const d=await r.json();
  if(!r.ok){lista.textContent=d.greska||'Greška pri učitavanju.';return;}
  const id=new URLSearchParams(location.search).get('id'),stavke=d.obavestenja||[];
+ if(!id){
+  await fetch('/api.php?action=obavestenja_read_all',{method:'POST',headers:{Authorization:'Bearer '+token}});
+  stavke.forEach(x=>x.procitano=1);
+ }
  if(id){
   const x=stavke.find(o=>String(o.id)===id);
   if(!x){lista.textContent='Obaveštenje nije pronađeno.';return;}
