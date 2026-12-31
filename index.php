@@ -46,10 +46,10 @@
 
 <br><br>
 
-<div class="razglas">
+<div class="razglas" id="mackica-razglas" aria-live="polite">
 
-<marquee>
-  Ovde ide razglas od administracije
+<marquee id="mackica-razglas-tekst">
+  Dobro došli na Mackica Chat!
 </marquee>
 
 </div>
@@ -116,6 +116,20 @@
  const ping=()=>fetch('/api.php?action=presence',{method:'POST',headers:{Authorization:'Bearer '+token}}).catch(()=>{});
  ping();setInterval(ping,15000);
 })();
+</script>
+<script>
+async function osveziRazglas(){
+ try{
+  const r=await fetch('/api.php?action=razglasi',{cache:'no-store'});
+  const d=await r.json();
+  const tekst=document.getElementById('mackica-razglas-tekst');
+  if(!r.ok || !tekst)return;
+  const najnoviji=(d.razglasi||[])[0];
+  tekst.textContent=najnoviji ? najnoviji.message : 'Dobro došli na Mackica Chat!';
+ }catch{}
+}
+osveziRazglas();
+setInterval(osveziRazglas,10000);
 </script>
 <script>
 async function osveziStatistiku(){
