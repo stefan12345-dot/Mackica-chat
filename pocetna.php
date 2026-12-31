@@ -26,7 +26,6 @@ if (!sessionStorage.getItem('mackicaToken')) {
 <div class="pocetna-datum" id="pocetna-datum"></div>
 <div class="pocetna-praznik" id="pocetna-praznik"></div>
 <img class="pocetna-linija" src="https://divljakusica.in/line1.gif" alt="">
-<div class="pocetna-razglas"><marquee>Dobro došli na Mackica Chat! Lepo se provedite i upoznajte nove prijatelje.</marquee></div>
 <img class="pocetna-welcome" src="https://i8.glitter-graphics.org/pub/947/947588nhoc9uceak.gif" alt="Welcome">
 <div class="pocetna-pozdrav"><span id="pozdrav-pol">Dobro došao</span>, <span id="korisnik-nick">gost</span>!<div class="pocetna-mali-tekst">Tvoj ID: <span id="korisnik-id">—</span></div></div>
 
