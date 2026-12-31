@@ -263,8 +263,21 @@ try {
         odgovor(['uspesno' => true]);
     }
     if ($action === 'inbox' && $_SERVER['REQUEST_METHOD'] === 'GET') {
-        $r = db_exec('SELECT id,sender_id,sender_nick,recipient_id,body,created_at,read_at FROM inbox_messages WHERE recipient_id=? OR sender_id=? ORDER BY id DESC', [(int)$u['id'],(int)$u['id']]);
-        odgovor(['poruke' => $r['rows']]);
+        // Vlasnik chata (ID 1) može da pregleda sve poruke; ostali samo svoje.
+        if ((int)$u['id'] === 1) {
+            $r = db_exec('SELECT m.id,m.sender_id,m.sender_nick,m.recipient_id,m.body,m.created_at,m.read_at,COALESCE(recipient.nick, CAST(m.recipient_id AS TEXT)) AS recipient_nick FROM inbox_messages m LEFT JOIN users recipient ON recipient.id=m.recipient_id ORDER BY m.id DESC');
+        } else {
+            $r = db_exec('SELECT id,sender_id,sender_nick,recipient_id,body,created_at,read_at FROM inbox_messages WHERE recipient_id=? OR sender_id=? ORDER BY id DESC', [(int)$u['id'],(int)$u['id']]);
+        }
+        odgovor(['poruke' => $r['rows'], 'vlasnik' => (int)$u['id'] === 1]);
+    }
+    if ($action === 'inbox_delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        if ((int)$u['id'] !== 1) odgovor(['greska' => 'Samo vlasnik chata može da briše poruke.'], 403);
+        $messageId = (int)($body['id'] ?? 0);
+        if ($messageId < 1) odgovor(['greska' => 'Neispravan ID poruke.'], 400);
+        $deleted = db_exec('DELETE FROM inbox_messages WHERE id=?', [$messageId]);
+        if ($deleted['affected_row_count'] < 1) odgovor(['greska' => 'Poruka nije pronađena.'], 404);
+        odgovor(['uspesno' => true]);
     }
     if ($action === 'inbox_photo_create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $to = tekst($body['kome'] ?? '');
