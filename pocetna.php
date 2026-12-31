@@ -28,7 +28,7 @@ if (!sessionStorage.getItem('mackicaToken')) {
 <img class="pocetna-linija" src="https://divljakusica.in/line1.gif" alt="">
 <div class="pocetna-razglas"><marquee>Dobro došli na Mackica Chat! Lepo se provedite i upoznajte nove prijatelje.</marquee></div>
 <img class="pocetna-welcome" src="https://i8.glitter-graphics.org/pub/947/947588nhoc9uceak.gif" alt="Welcome">
-<div class="pocetna-pozdrav">Dobro došao/la, <span id="korisnik-nick">gost</span>!<div class="pocetna-mali-tekst">Tvoj ID: <span id="korisnik-id">—</span></div></div>
+<div class="pocetna-pozdrav"><span id="pozdrav-pol">Dobro došao</span>, <span id="korisnik-nick">gost</span>!<div class="pocetna-mali-tekst">Tvoj ID: <span id="korisnik-id">—</span></div></div>
 
 <img class="pocetna-linija" src="https://divljakusica.in/line1.gif" alt="">
 
@@ -46,6 +46,8 @@ if (!sessionStorage.getItem('mackicaToken')) {
 <script>
 const nick = sessionStorage.getItem('mackicaNick');
 const id = sessionStorage.getItem('mackicaId');
+const pol = sessionStorage.getItem('mackicaPol');
+if (pol === 'zenski') document.getElementById('pozdrav-pol').textContent = 'Dobro došla';
 if (nick) document.getElementById('korisnik-nick').textContent = nick;
 if (id) document.getElementById('korisnik-id').textContent = id;
 
