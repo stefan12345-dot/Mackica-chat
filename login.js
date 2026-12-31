@@ -19,6 +19,7 @@ loginForm.addEventListener('submit', async (event) => {
     if (!odgovor.ok) throw new Error(podaci.greska);
 
     sessionStorage.setItem('mackicaNick', podaci.nick);
+    sessionStorage.setItem('mackicaPol', podaci.pol);
     sessionStorage.setItem('mackicaId', String(podaci.id));
     sessionStorage.setItem('mackicaToken', podaci.token);
     window.location.href = 'pocetna.php';
