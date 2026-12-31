@@ -9,7 +9,7 @@
     <label for="naslov">Naslov obaveštenja</label>
     <input id="naslov" maxlength="120" required>
     <label for="sadrzaj">Tekst obaveštenja</label>
-    <textarea id="sadrzaj" maxlength="10000" required></textarea>
+    <input id="sadrzaj" type="text" maxlength="10000" required>
     <button type="submit">Objavi obaveštenje</button>
     <p id="objava-status" aria-live="polite"></p>
   </form>
@@ -30,7 +30,7 @@ form.addEventListener('submit',async e=>{
  try{
   const r=await fetch('/api/obavestenja',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({naslov:document.getElementById('naslov').value,sadrzaj:document.getElementById('sadrzaj').value})});
   const d=await r.json();if(!r.ok)throw new Error(d.greska||'Greška pri objavljivanju.');
-  poruka.textContent='Obaveštenje je objavljeno.';form.reset();
+  location.href='uspeh.html?tip=obavestenje';
  }catch(err){poruka.textContent=err.message||'Greška.';}
  finally{dugme.disabled=false;}
 });
