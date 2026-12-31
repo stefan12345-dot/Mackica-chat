@@ -257,3 +257,13 @@ body.mackica-tema-zalazak .mackica-panel,
 body.mackica-tema-zalazak .pocetna-page,
 body.mackica-tema-zalazak .page,
 body.mackica-tema-zalazak .page2 { background-color:#fff1e4; border-color:#c58c61; }
+
+
+/* Nasumična galerija javno objavljenih fotografija */
+.mackica-galerija { margin:12px auto; padding:8px; border-top:2px ridge #8d6d46; border-bottom:2px ridge #8d6d46; background:rgba(255,255,255,.45); }
+.mackica-galerija > strong { display:block; margin-bottom:10px; color:#56346c; }
+#mackica-galerija-slike { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:12px; }
+.mackica-galerija-stavka { width:30%; min-width:120px; max-width:210px; }
+.mackica-galerija-stavka img { display:block; width:100%; height:150px; object-fit:contain; border:1px solid #b69a72; background:#fff; }
+.mackica-galerija-stavka small { display:block; margin-top:4px; overflow-wrap:anywhere; }
+@media(max-width:600px) { .mackica-galerija-stavka { width:44%; } .mackica-galerija-stavka img { height:120px; } }
