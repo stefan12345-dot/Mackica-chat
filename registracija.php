@@ -141,7 +141,7 @@
     <br><br>
     <button type="submit">Registruj se</button>
     <p id="captcha-message" class="captcha-message" aria-live="polite"></p>
-    <a href="index.php">Nazad na prijavu</a>
+    <button type="button" onclick="location.href='index.php'">Nazad na prijavu</button>
     </form>
 
     <script src="captcha.js"></script>
