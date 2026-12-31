@@ -48,9 +48,9 @@
 
 <div class="razglas" id="mackica-razglas" aria-live="polite">
 
-<marquee id="mackica-razglas-tekst">
-  Dobro došli na Mackica Chat!
-</marquee>
+<div class="mackica-marquee" role="status" aria-live="off">
+  <span id="mackica-razglas-tekst">Dobro došli na Mackica Chat!</span>
+</div>
 
 </div>
 
@@ -125,11 +125,17 @@ async function osveziRazglas(){
   const tekst=document.getElementById('mackica-razglas-tekst');
   if(!r.ok || !tekst)return;
   const najnoviji=(d.razglasi||[])[0];
-  tekst.textContent=najnoviji ? najnoviji.message : 'Dobro došli na Mackica Chat!';
+  const novaPoruka=najnoviji ? najnoviji.message : 'Dobro došli na Mackica Chat!';
+  if(tekst.textContent !== novaPoruka) {
+    tekst.textContent=novaPoruka;
+    tekst.classList.remove('mackica-marquee-run');
+    void tekst.offsetWidth;
+    tekst.classList.add('mackica-marquee-run');
+  }
  }catch{}
 }
 osveziRazglas();
-setInterval(osveziRazglas,10000);
+setInterval(osveziRazglas,30000);
 </script>
 <script>
 async function osveziStatistiku(){
