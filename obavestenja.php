@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Obaveštenja - Mackica Chat</title><link rel="stylesheet" href="css.css"></head>
-<body><main class="mackica-panel"><div style="text-align:center"><button type="button" onclick="location.href='pocetna.php'">Početna</button> <button type="button" onclick="location.href='inbox.php'">Inbox</button></div><h1>Obaveštenja chata</h1><div id="lista-obavestenja">Učitavanje...</div>
+<body>
+<script id="mackica-auth-guard">
+if (!sessionStorage.getItem('mackicaToken')) {
+  location.replace('index.php');
+}
+</script><main class="mackica-panel"><div style="text-align:center"><button type="button" onclick="location.href='pocetna.php'">Početna</button> <button type="button" onclick="location.href='inbox.php'">Inbox</button></div><h1>Obaveštenja chata</h1><div id="lista-obavestenja">Učitavanje...</div>
 <p id="owner-form" hidden><button type="button" onclick="location.href='novoobavestenje.php'">Napiši novo obaveštenje</button></p></main>
 <script>
 const token=sessionStorage.getItem('mackicaToken'),uid=Number(sessionStorage.getItem('mackicaId'));
