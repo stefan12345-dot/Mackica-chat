@@ -34,7 +34,7 @@ app.use(express.json({ limit: '10kb' }));
 if (process.env.RENDER) app.set('trust proxy', 1);
 
 // Samo ovi fajlovi su javni (server.js, .env i baza se ne smeju videti)
-const javniFajlovi = ['index.html', 'registracija.html', 'pocetna.html', 'obavestenja.html', 'inbox.html', 'novaporuka.html', 'novoobavestenje.html', 'css.css', 'script.js', 'captcha.js', 'login.js'];
+const javniFajlovi = ['index.html', 'registracija.html', 'pocetna.html', 'obavestenja.html', 'inbox.html', 'novaporuka.html', 'novoobavestenje.html', 'uspeh.html', 'css.css', 'script.js', 'captcha.js', 'login.js'];
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 for (const fajl of javniFajlovi) {
   app.get(`/${fajl}`, (req, res) => res.sendFile(path.join(__dirname, fajl)));
