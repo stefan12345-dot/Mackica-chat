@@ -7,7 +7,7 @@ loginForm.addEventListener('submit', async (event) => {
   loginMessage.textContent = 'Proveravam...';
 
   try {
-    const odgovor = await fetch('/api/login', {
+    const odgovor = await fetch('/api.php?action=login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -21,7 +21,7 @@ loginForm.addEventListener('submit', async (event) => {
     sessionStorage.setItem('mackicaNick', podaci.nick);
     sessionStorage.setItem('mackicaId', String(podaci.id));
     sessionStorage.setItem('mackicaToken', podaci.token);
-    window.location.href = 'pocetna.html';
+    window.location.href = 'pocetna.php';
   } catch (err) {
     loginMessage.textContent = err.message;
     loginMessage.className = 'captcha-message error';
