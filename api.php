@@ -218,6 +218,11 @@ try {
         odgovor(['uspesno' => true]);
     }
 
+    if ($action === 'public_images' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        $images = db_exec("SELECT id,sender_nick,substr(body, length('MACKICA_PHOTO:') + 1) AS slika,created_at FROM inbox_messages WHERE is_public=1 AND body LIKE 'MACKICA_PHOTO:data:image/%' ORDER BY RANDOM() LIMIT 3");
+        odgovor(['slike' => $images['rows']]);
+    }
+
     if ($action === 'stats' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $all = db_exec("SELECT COUNT(*) AS ukupno, SUM(CASE WHEN pol='muski' THEN 1 ELSE 0 END) AS muski, SUM(CASE WHEN pol='zenski' THEN 1 ELSE 0 END) AS zenski FROM users")['rows'][0] ?? [];
         $active = db_exec("SELECT COUNT(DISTINCT user_id) AS broj FROM mackica_sessions WHERE last_seen >= datetime('now','-45 seconds')")['rows'][0]['broj'] ?? 0;
@@ -316,11 +321,19 @@ try {
     if ($action === 'inbox' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         // Vlasnik chata (ID 1) može da pregleda sve poruke; ostali samo svoje.
         if ((int)$u['id'] === 1) {
-            $r = db_exec('SELECT m.id,m.sender_id,m.sender_nick,m.recipient_id,m.body,m.created_at,m.read_at,COALESCE(recipient.nick, CAST(m.recipient_id AS TEXT)) AS recipient_nick FROM inbox_messages m LEFT JOIN users recipient ON recipient.id=m.recipient_id ORDER BY m.id DESC');
+            $r = db_exec('SELECT m.id,m.sender_id,m.sender_nick,m.recipient_id,m.body,m.created_at,m.read_at,m.is_public,COALESCE(recipient.nick, CAST(m.recipient_id AS TEXT)) AS recipient_nick FROM inbox_messages m LEFT JOIN users recipient ON recipient.id=m.recipient_id ORDER BY m.id DESC');
         } else {
-            $r = db_exec('SELECT id,sender_id,sender_nick,recipient_id,body,created_at,read_at FROM inbox_messages WHERE recipient_id=? OR sender_id=? ORDER BY id DESC', [(int)$u['id'],(int)$u['id']]);
+            $r = db_exec('SELECT id,sender_id,sender_nick,recipient_id,body,created_at,read_at,is_public FROM inbox_messages WHERE recipient_id=? OR sender_id=? ORDER BY id DESC', [(int)$u['id'],(int)$u['id']]);
         }
         odgovor(['poruke' => $r['rows'], 'vlasnik' => (int)$u['id'] === 1]);
+    }
+    if ($action === 'photo_visibility' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $messageId = (int)($body['id'] ?? 0);
+        $isPublic = !empty($body['javno']) ? 1 : 0;
+        if ($messageId < 1) odgovor(['greska' => 'Neispravan ID fotografije.'], 400);
+        $updated = db_exec("UPDATE inbox_messages SET is_public=? WHERE id=? AND sender_id=? AND body LIKE 'MACKICA_PHOTO:%'", [$isPublic,$messageId,(int)$u['id']]);
+        if ($updated['affected_row_count'] < 1) odgovor(['greska' => 'Fotografija nije pronađena ili niste njen pošiljalac.'], 404);
+        odgovor(['uspesno' => true, 'javno' => (bool)$isPublic]);
     }
     if ($action === 'inbox_delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if ((int)$u['id'] !== 1) odgovor(['greska' => 'Samo vlasnik chata može da briše poruke.'], 403);
