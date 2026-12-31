@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Obaveštenja - Mackica Chat</title><link rel="stylesheet" href="css.css"></head>
 <body><main class="mackica-panel"><div style="text-align:center"><a href="pocetna.html">Početna</a> <a href="inbox.html">Inbox</a></div><h1>Obaveštenja chata</h1><div id="lista-obavestenja">Učitavanje...</div>
-<section class="mackica-owner-form" id="owner-form" hidden><h3>Objavi novo obaveštenje</h3><form id="objava-form"><label>Naslov</label><input id="naslov" maxlength="120" required><label>Tekst obaveštenja</label><textarea id="sadrzaj" maxlength="10000" required></textarea><button>Objavi obaveštenje</button><p id="objava-status" aria-live="polite"></p></form></section></main>
+<section class="mackica-owner-form" id="owner-form" hidden><a href="novoobavestenje.html">Napiši novo obaveštenje</a></section></main>
 <script>
 const token=sessionStorage.getItem('mackicaToken'), uid=Number(sessionStorage.getItem('mackicaId'));
 const lista=document.getElementById('lista-obavestenja');
@@ -23,6 +23,5 @@ async function ucitaj(){
  else{lista.innerHTML='';stavke.forEach(x=>{const a=document.createElement('article');a.className='mackica-item';const link=document.createElement('a');link.href='obavestenja.html?id='+encodeURIComponent(x.id);link.textContent=x.title;const meta=document.createElement('div');meta.className='mackica-meta';meta.textContent='Objavio/la: '+x.author_nick+' • '+datum(x.created_at)+' ';meta.insertAdjacentHTML('beforeend',stamp);const preview=document.createElement('div');preview.className='mackica-body';preview.textContent=x.body.slice(0,180)+(x.body.length>180?'…':'');a.append(link,meta,preview);lista.append(a);});}
 }
 if(uid===1)document.getElementById('owner-form').hidden=false;
-document.getElementById('objava-form').addEventListener('submit',async e=>{e.preventDefault();const status=document.getElementById('objava-status');const r=await fetch('/api/obavestenja',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({naslov:document.getElementById('naslov').value,sadrzaj:document.getElementById('sadrzaj').value})});const d=await r.json();status.textContent=r.ok?'Obaveštenje je objavljeno.':(d.greska||'Greška.');if(r.ok){e.target.reset();ucitaj();}});
 ucitaj();
 </script></body></html>
