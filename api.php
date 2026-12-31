@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+session_start();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 if (is_file(__DIR__ . '/vendor/autoload.php')) require_once __DIR__ . '/vendor/autoload.php';
@@ -204,6 +205,9 @@ try {
         $token = bin2hex(random_bytes(32));
         db_exec('INSERT INTO api_sessions (token,user_id) VALUES (?,?)', [hash('sha256', $token),(int)$user['id']]);
         db_exec('INSERT INTO user_presence (user_id,last_seen) VALUES (?,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET last_seen=CURRENT_TIMESTAMP', [(int)$user['id']]);
+        session_regenerate_id(true);
+        $_SESSION['mackica_id'] = (int)$user['id'];
+        $_SESSION['mackica_nick'] = (string)$user['nick'];
         odgovor(['id' => (int)$user['id'], 'nick' => $user['nick'], 'token' => $token]);
     }
 
