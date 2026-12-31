@@ -56,6 +56,7 @@ async function ucitaj(){
   lista.replaceChildren(nazad,naslov,meta,tekst,forma);
   return;
  }
+ lista.replaceChildren();
  poruke.forEach(x=>{
   const dolazna=Number(x.recipient_id)===uid;
   const link=document.createElement('p');const a=document.createElement('button');a.type='button';
