@@ -184,7 +184,8 @@ try {
         $valid = false;
         if ($user && function_exists('Cast\\Crypto\\Scrypt\\scrypt')) {
             $computed = \Cast\Crypto\Scrypt\scrypt($password, $user['salt'], 16384, 8, 1, 64);
-            $valid = hash_equals((string)$user['password_hash'], $computed);
+            $stored = (string)$user['password_hash'];
+            $valid = hash_equals($stored, $computed) || hash_equals($stored, bin2hex($computed));
         }
         if (!$valid) odgovor(['greska' => 'Pogrešan nick/ID ili password.'], 401);
         $token = bin2hex(random_bytes(32));
