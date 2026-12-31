@@ -160,7 +160,7 @@ try {
         if (ulen($about) > 500) odgovor(['greska' => 'Polje "O sebi" može imati najviše 500 znakova.'], 400);
         $salt = bin2hex(random_bytes(16));
         if (!function_exists('Cast\\Crypto\\Scrypt\\scrypt')) throw new RuntimeException('Nedostaje PHP scrypt biblioteka.');
-        $hash = bin2hex(\Cast\Crypto\Scrypt\scrypt($password, $salt, 16384, 8, 1, 64));
+        $hash = \Cast\Crypto\Scrypt\scrypt($password, $salt, 16384, 8, 1, 64);
         try {
             $r = db_exec('INSERT INTO users (nick,nick_key,password_hash,salt,ime,pol,datum_rodjenja,drzava,o_sebi) VALUES (?,?,?,?,?,?,?,?,?) RETURNING id', [
                 $nick,nick_key($nick),$hash,$salt,$ime,$body['pol'],sprintf('%04d-%02d-%02d',$year,$month+1,$day),$body['drzava'],$about
@@ -183,7 +183,7 @@ try {
         $user = $r['rows'][0] ?? null;
         $valid = false;
         if ($user && function_exists('Cast\\Crypto\\Scrypt\\scrypt')) {
-            $computed = bin2hex(\Cast\Crypto\Scrypt\scrypt($password, $user['salt'], 16384, 8, 1, 64));
+            $computed = \Cast\Crypto\Scrypt\scrypt($password, $user['salt'], 16384, 8, 1, 64);
             $valid = hash_equals((string)$user['password_hash'], $computed);
         }
         if (!$valid) odgovor(['greska' => 'Pogrešan nick/ID ili password.'], 401);
