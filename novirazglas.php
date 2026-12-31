@@ -18,7 +18,8 @@ if ((int)$_SESSION['mackica_id'] !== 1) {
 <title>Mackica Chat - Novi razglas</title>
 <link rel="stylesheet" href="css.css?v=4">
 </head>
-<body>
+<?php $mackicaTema = $_SESSION['mackica_theme'] ?? 'klasik'; $mackicaTeme = ['klasik','bombona','menta','lavanda','nebo','zalazak']; if (!in_array($mackicaTema, $mackicaTeme, true)) $mackicaTema = 'klasik'; ?>
+<body class="mackica-tema-<?= htmlspecialchars($mackicaTema, ENT_QUOTES, 'UTF-8') ?>">
 <script>
 if (!sessionStorage.getItem('mackicaToken') || Number(sessionStorage.getItem('mackicaId')) !== 1) location.replace('razglasi.php');
 </script>
