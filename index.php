@@ -83,7 +83,7 @@
 
 <br><br>
 
-<button type="submit" class="login-btn">Udji</button> <a href="registracija.php">Registracija</a>
+<button type="submit" class="login-btn">Udji</button> <button type="button" onclick="location.href='registracija.php'">Registracija</button>
 
 <p id="login-message" class="captcha-message" aria-live="polite"></p>
 </form>
