@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inbox - Mackica Chat</title><link rel="stylesheet" href="css.css"></head>
-<body><main class="mackica-panel"><div style="text-align:center"><button type="button" onclick="location.href='pocetna.php'">Početna</button> <button type="button" onclick="location.href='obavestenja.php'">Obaveštenja</button></div><h1>Inbox - sanduče</h1><p><button type="button" onclick="location.href='novaporuka.php'">Napiši poruku</button></p><div id="lista-pisama">Učitavanje sandučeta...</div></main>
+<body>
+<script id="mackica-auth-guard">
+if (!sessionStorage.getItem('mackicaToken')) {
+  location.replace('index.php');
+}
+</script><main class="mackica-panel"><div style="text-align:center"><button type="button" onclick="location.href='pocetna.php'">Početna</button> <button type="button" onclick="location.href='obavestenja.php'">Obaveštenja</button></div><h1>Inbox - sanduče</h1><p><button type="button" onclick="location.href='novaporuka.php'">Napiši poruku</button></p><div id="lista-pisama">Učitavanje sandučeta...</div></main>
 <script>
 const token=sessionStorage.getItem('mackicaToken'),uid=Number(sessionStorage.getItem('mackicaId')),lista=document.getElementById('lista-pisama');
 function datum(v){return v?new Date(String(v).replace(' ','T')+'Z').toLocaleString('sr-RS'):'—'}
