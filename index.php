@@ -128,7 +128,7 @@ async function osveziStatistiku(){
   document.getElementById('stat-zenski').textContent=d.zenski;
  }catch{}
 }
-osveziStatistiku();setInterval(osveziStatistiku,10000);
+fetch('/api.php?action=setup').finally(()=>{osveziStatistiku();setInterval(osveziStatistiku,10000);});
 </script>
 </body>
 </html>
