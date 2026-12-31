@@ -220,12 +220,25 @@ try {
         odgovor(['ukupno' => (int)($all['ukupno'] ?? 0), 'aktivni' => (int)$active, 'muski' => (int)($all['muski'] ?? 0), 'zenski' => (int)($all['zenski'] ?? 0)]);
     }
 
+    if ($action === 'razglasi' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        $r = db_exec('SELECT id,message,author_id,author_nick,created_at FROM chat_broadcasts ORDER BY id DESC LIMIT 100');
+        odgovor(['razglasi' => $r['rows']]);
+    }
+
     if ($action === 'presence' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $u = zahtev_prijavu();
         odgovor(['uspesno' => true]);
     }
 
     $u = zahtev_prijavu();
+
+    if ($action === 'razglas_create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        if ((int)$u['id'] !== 1) odgovor(['greska' => 'Samo vlasnik chata može objavljivati razglase.'], 403);
+        $message = tekst($body['poruka'] ?? '');
+        if ($message === '' || ulen($message) > 1000) odgovor(['greska' => 'Razglas mora imati od 1 do 1000 znakova.'], 400);
+        db_exec('INSERT INTO chat_broadcasts (message,author_id,author_nick) VALUES (?,?,?)', [$message,(int)$u['id'],$u['nick']]);
+        odgovor(['uspesno' => true], 201);
+    }
 
     if ($action === 'obavestenja' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $r = db_exec("SELECT a.id,a.title,a.body,a.created_at,a.author_nick,CASE WHEN EXISTS (SELECT 1 FROM announcement_reads ar WHERE ar.announcement_id=a.id AND ar.user_id=?) THEN 1 ELSE 0 END AS procitano FROM announcements a WHERE a.audience='all' OR EXISTS (SELECT 1 FROM announcement_recipients ap WHERE ap.announcement_id=a.id AND ap.user_id=?) ORDER BY a.id DESC", [(int)$u['id'],(int)$u['id']]);
