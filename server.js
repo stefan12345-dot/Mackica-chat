@@ -18,12 +18,23 @@ const db = createClient({
 });
 
 const app = express();
+const sesije = new Map();
+function korisnikIzZahteva(req) {
+  const token = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  return token ? sesije.get(token) : null;
+}
+function traziPrijavu(req, res, next) {
+  const korisnik = korisnikIzZahteva(req);
+  if (!korisnik) return res.status(401).json({ greska: 'Prijavite se ponovo.' });
+  req.korisnik = korisnik;
+  next();
+}
 app.use(express.json({ limit: '10kb' }));
 // Na Render-u je server iza proxy-ja, pa se IP posetioca čita iz zaglavlja
 if (process.env.RENDER) app.set('trust proxy', 1);
 
 // Samo ovi fajlovi su javni (server.js, .env i baza se ne smeju videti)
-const javniFajlovi = ['index.html', 'registracija.html', 'pocetna.html', 'css.css', 'script.js', 'captcha.js', 'login.js'];
+const javniFajlovi = ['index.html', 'registracija.html', 'pocetna.html', 'obavestenja.html', 'inbox.html', 'css.css', 'script.js', 'captcha.js', 'login.js'];
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 for (const fajl of javniFajlovi) {
   app.get(`/${fajl}`, (req, res) => res.sendFile(path.join(__dirname, fajl)));
@@ -107,7 +118,12 @@ app.post('/api/register', ogranici('register', 10, 60 * 60_000), async (req, res
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
       args: [nick, nickKljuc(nick), hash, salt, ime, b.pol, datum.toISOString().slice(0, 10), b.drzava, oSebi],
     });
-    res.status(201).json({ id: Number(r.rows[0].id), nick });
+    const noviId = Number(r.rows[0].id);
+    await db.execute({
+      sql: 'INSERT INTO inbox_messages (sender_id, sender_nick, recipient_id, body) VALUES (1, ?, ?, ?)',
+      args: ['Stefan', noviId, 'Dobrodosli na www.mackicachat.iz.rs. Uzivajte u chatovima i ostalim igrama. Ukoliko bude nekih nedoumica, slobodno odgovorite na ovu poruku sta imate.'],
+    });
+    res.status(201).json({ id: noviId, nick });
   } catch (err) {
     if (String(err.message).includes('UNIQUE')) return res.status(409).json({ greska: 'Nick je zauzet.' });
     throw err;
@@ -135,7 +151,49 @@ app.post('/api/login', ogranici('login', 10, 5 * 60_000), async (req, res) => {
   );
   if (!ispravan) return res.status(401).json({ greska: 'Pogrešan nick/ID ili password.' });
 
-  res.json({ id: Number(korisnik.id), nick: korisnik.nick });
+  const token = crypto.randomBytes(32).toString('hex');
+  sesije.set(token, { id: Number(korisnik.id), nick: korisnik.nick });
+  res.json({ id: Number(korisnik.id), nick: korisnik.nick, token });
+});
+
+
+app.get('/api/obavestenja', traziPrijavu, async (req, res) => {
+  const r = await db.execute({ sql: `SELECT a.id, a.title, a.body, a.created_at, a.author_nick,
+    CASE WHEN ar.user_id IS NULL THEN 0 ELSE 1 END AS procitano
+    FROM announcements a LEFT JOIN announcement_reads ar ON ar.announcement_id=a.id AND ar.user_id=?
+    ORDER BY a.id DESC`, args: [req.korisnik.id] });
+  res.json({ obavestenja: r.rows });
+});
+app.post('/api/obavestenja', traziPrijavu, async (req, res) => {
+  if (req.korisnik.id !== 1) return res.status(403).json({ greska: 'Samo vlasnik chata može objavljivati obaveštenja.' });
+  const naslov = tekst(req.body?.naslov), sadrzaj = tekst(req.body?.sadrzaj);
+  if (!naslov || naslov.length > 120 || !sadrzaj || sadrzaj.length > 10000)
+    return res.status(400).json({ greska: 'Unesite naslov i tekst obaveštenja.' });
+  await db.execute({ sql: 'INSERT INTO announcements (title, body, author_id, author_nick) VALUES (?, ?, ?, ?)', args: [naslov, sadrzaj, req.korisnik.id, req.korisnik.nick] });
+  res.status(201).json({ uspesno: true });
+});
+app.post('/api/obavestenja/:id/procitano', traziPrijavu, async (req, res) => {
+  await db.execute({ sql: 'INSERT OR IGNORE INTO announcement_reads (announcement_id, user_id) VALUES (?, ?)', args: [Number(req.params.id), req.korisnik.id] });
+  res.json({ uspesno: true });
+});
+app.get('/api/inbox', traziPrijavu, async (req, res) => {
+  const r = await db.execute({ sql: `SELECT id, sender_id, sender_nick, recipient_id, body, created_at, read_at
+    FROM inbox_messages WHERE recipient_id=? OR sender_id=? ORDER BY id DESC`, args: [req.korisnik.id, req.korisnik.id] });
+  res.json({ poruke: r.rows });
+});
+app.post('/api/inbox', traziPrijavu, async (req, res) => {
+  const kome = tekst(req.body?.kome), body = tekst(req.body?.poruka);
+  if (!kome || !body || body.length > 5000) return res.status(400).json({ greska: 'Unesite primaoca i poruku (do 5000 znakova).' });
+  const poId = /^\\d+$/.test(kome);
+  const r = await db.execute({ sql: `SELECT id, nick FROM users WHERE ${poId ? 'id' : 'nick_key'}=?`, args: [poId ? Number(kome) : nickKljuc(kome)] });
+  const primalac = r.rows[0];
+  if (!primalac) return res.status(404).json({ greska: 'Korisnik nije pronađen.' });
+  await db.execute({ sql: 'INSERT INTO inbox_messages (sender_id, sender_nick, recipient_id, body) VALUES (?, ?, ?, ?)', args: [req.korisnik.id, req.korisnik.nick, Number(primalac.id), body] });
+  res.status(201).json({ uspesno: true });
+});
+app.post('/api/inbox/:id/procitano', traziPrijavu, async (req, res) => {
+  await db.execute({ sql: 'UPDATE inbox_messages SET read_at=CURRENT_TIMESTAMP WHERE id=? AND recipient_id=?', args: [Number(req.params.id), req.korisnik.id] });
+  res.json({ uspesno: true });
 });
 
 app.use((err, req, res, next) => {
@@ -156,6 +214,18 @@ async function start() {
     drzava TEXT NOT NULL,
     o_sebi TEXT,
     napravljen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`);
+  await db.execute(`CREATE TABLE IF NOT EXISTS announcements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, body TEXT NOT NULL,
+    author_id INTEGER NOT NULL, author_nick TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`);
+  await db.execute(`CREATE TABLE IF NOT EXISTS announcement_reads (
+    announcement_id INTEGER NOT NULL, user_id INTEGER NOT NULL, PRIMARY KEY (announcement_id, user_id)
+  )`);
+  await db.execute(`CREATE TABLE IF NOT EXISTS inbox_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, sender_id INTEGER NOT NULL, sender_nick TEXT NOT NULL,
+    recipient_id INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    read_at TEXT
   )`);
   const port = process.env.PORT || 3000;
   app.listen(port, () => console.log(`Server radi na http://localhost:${port}`));
