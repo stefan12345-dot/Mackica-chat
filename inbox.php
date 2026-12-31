@@ -1,3 +1,10 @@
+<?php
+session_start();
+if (empty($_SESSION['mackica_id'])) {
+    header('Location: index.php');
+    exit;
+}
+?>
 <!doctype html>
 <html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inbox - Mackica Chat</title><link rel="stylesheet" href="css.css"></head>
 <body>
