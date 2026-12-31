@@ -206,6 +206,10 @@ try {
         session_regenerate_id(true);
         $_SESSION['mackica_id'] = (int)$user['id'];
         $_SESSION['mackica_nick'] = (string)$user['nick'];
+        db_exec("CREATE TABLE IF NOT EXISTS mackica_user_settings (user_id INTEGER PRIMARY KEY, theme TEXT NOT NULL DEFAULT 'klasik', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+        $savedTheme = db_exec('SELECT theme FROM mackica_user_settings WHERE user_id=?', [(int)$user['id']])['rows'][0]['theme'] ?? 'klasik';
+        $allowedThemes = ['klasik','bombona','menta','lavanda','nebo','zalazak'];
+        $_SESSION['mackica_theme'] = in_array($savedTheme, $allowedThemes, true) ? $savedTheme : 'klasik';
         odgovor(['id' => (int)$user['id'], 'nick' => $user['nick'], 'token' => $token]);
     }
 
@@ -242,6 +246,7 @@ try {
         if (!in_array($theme, ['klasik','bombona','menta','lavanda','nebo','zalazak'], true)) odgovor(['greska' => 'Nepoznata tema.'], 400);
         db_exec("CREATE TABLE IF NOT EXISTS mackica_user_settings (user_id INTEGER PRIMARY KEY, theme TEXT NOT NULL DEFAULT 'klasik', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         db_exec("INSERT INTO mackica_user_settings (user_id,theme) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET theme=excluded.theme, updated_at=CURRENT_TIMESTAMP", [(int)$u['id'],$theme]);
+        $_SESSION['mackica_theme'] = $theme;
         odgovor(['uspesno' => true, 'tema' => $theme]);
     }
 
