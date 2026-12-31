@@ -11,7 +11,8 @@ if ($razglasId < 1) { http_response_code(400); echo 'Neispravan ID razglasa.'; e
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mackica Chat - Izmena razglasa</title><link rel="stylesheet" href="css.css?v=5">
 </head>
-<body>
+<?php $mackicaTema = $_SESSION['mackica_theme'] ?? 'klasik'; $mackicaTeme = ['klasik','bombona','menta','lavanda','nebo','zalazak']; if (!in_array($mackicaTema, $mackicaTeme, true)) $mackicaTema = 'klasik'; ?>
+<body class="mackica-tema-<?= htmlspecialchars($mackicaTema, ENT_QUOTES, 'UTF-8') ?>">
 <script>if (!sessionStorage.getItem('mackicaToken') || Number(sessionStorage.getItem('mackicaId')) !== 1) location.replace('razglasi.php');</script>
 <main class="mackica-panel">
 <h1>Izmeni razglas #<?php echo $razglasId; ?></h1>
