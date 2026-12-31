@@ -37,6 +37,7 @@ if (!sessionStorage.getItem('mackicaToken')) {
 <div class="pocetna-naslov-trake">Chat sobe</div>
 
 <div class="pocetna-naslov-trake">Dodatne opcije</div>
+<div class="pocetna-sadrzaj"><button type="button" onclick="location.href='opcije.php'">Otvori opcije</button></div>
 
 <img class="pocetna-linija" src="https://divljakusica.in/line1.gif" alt="">
 <div class="pocetna-mali-tekst">Mackica Chat</div>
@@ -137,6 +138,18 @@ function osveziDatumIVreme() {
 }
 osveziDatumIVreme();
 setInterval(osveziDatumIVreme, 1000);
+
+// Učitaj sačuvanu temu za prijavljenog korisnika.
+const tokenTeme = sessionStorage.getItem('mackicaToken');
+const dostupneTeme = ['klasik','bombona','menta','lavanda','nebo','zalazak'];
+function primeniTemu(tema) {
+  document.body.classList.remove(...dostupneTeme.map(x => 'mackica-tema-' + x));
+  document.body.classList.add('mackica-tema-' + (dostupneTeme.includes(tema) ? tema : 'klasik'));
+}
+if (tokenTeme) {
+  fetch('api.php?action=tema_get', {headers:{Authorization:'Bearer '+tokenTeme}})
+    .then(r=>r.json()).then(d=>primeniTemu(d.tema)).catch(()=>primeniTemu('klasik'));
+}
 </script>
 <script>
 (function(){
