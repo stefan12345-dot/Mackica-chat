@@ -1,0 +1,28 @@
+const loginForm = document.getElementById('login-form');
+const loginMessage = document.getElementById('login-message');
+
+loginForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  loginMessage.className = 'captcha-message';
+  loginMessage.textContent = 'Proveravam...';
+
+  try {
+    const odgovor = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nickIliId: document.getElementById('nick-id').value,
+        password: document.getElementById('password').value,
+      }),
+    });
+    const podaci = await odgovor.json();
+    if (!odgovor.ok) throw new Error(podaci.greska);
+
+    loginMessage.textContent = `Dobrodošli, ${podaci.nick}! Vaš ID je ${podaci.id}.`;
+    loginMessage.className = 'captcha-message success';
+    document.getElementById('password').value = '';
+  } catch (err) {
+    loginMessage.textContent = err.message;
+    loginMessage.className = 'captcha-message error';
+  }
+});

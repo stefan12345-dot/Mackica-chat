@@ -1,0 +1,107 @@
+body {
+  min-height: 100vh;
+  box-sizing: border-box;
+  margin: 0;
+  text-align: center;
+  background-repeat: repeat;
+  background: url("https://i1.glitter-graphics.org/pub/2727/2727151f3kg4b8637.jpg") 
+}
+
+.page {
+  background-color: papayawhip;
+  width: 800px;
+  margin: 0 auto;
+  border-radius: 15px;
+}
+
+.naslov,
+.datum-i-vreme {
+  border: 1px solid rgba(105, 70, 125, 0.35);
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.35);
+  padding: 10px;
+  margin: 10px;
+}
+
+@media (max-width: 600px) {
+  .page {
+    width: 100%;
+  }
+}
+
+.welcome {
+  width: 300px;
+}
+
+.purple-smile {
+  filter: hue-rotate(280deg) saturate(0.85) brightness(1.12);
+}
+
+.linija {
+  display: block;
+  width: 100%;
+  max-width: 800px;
+  height: 3px;
+  margin: 0 auto;
+}
+
+.login-btn {
+  border: 1px solid deeppink;
+  width: 50px;
+}
+
+a {
+  text-decoration: none;
+  background-color: cornflowerblue;
+  padding: 5px;
+  color: white;
+  border-radius: 5px;
+  border: 2px solid blue;
+}
+
+.registracija {
+    text-align: left;
+    align-items: center;
+    margin: 0;
+    box-sizing: border-box;
+    padding: 5px;
+   
+}
+
+.page2 {
+    background-color: #f7eedf;
+    padding: 10px 15px;
+    border-radius: 10px;
+    width: 600px;
+}
+
+.captcha-code {
+    display: inline-block;
+    margin: 8px 0;
+    padding: 8px 18px;
+    border: 2px dashed #604080;
+    border-radius: 6px;
+    background: repeating-linear-gradient(-25deg, #eee2f7, #eee2f7 5px, #f8f3fb 5px, #f8f3fb 10px);
+    color: #32104d;
+    font: bold italic 26px Georgia, serif;
+    letter-spacing: 7px;
+    text-decoration: line-through;
+    user-select: none;
+}
+
+.captcha-message {
+    min-height: 1.2em;
+    margin: 8px 0;
+}
+
+.captcha-message.success {
+    color: #187b32;
+}
+
+.captcha-message.error {
+    color: #b00020;
+}
+
+@media (max-width: 600px) {
+    .page2 {width: 100%;}
+}
