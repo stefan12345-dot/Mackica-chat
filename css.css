@@ -139,3 +139,20 @@ a {
   .pocetna-top, .pocetna-sadrzaj { line-height: 1.6; }
   .pocetna-welcome { width: 240px; }
 }
+
+/* Navigacija i oznake nepročitanog */
+.mackica-nav { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin:10px 0 16px; }
+.mackica-nav a { display:inline-flex; align-items:center; gap:5px; }
+.mackica-alert { display:inline-flex; width:18px; height:18px; align-items:center; justify-content:center; color:#fff; background:#d40000; border:1px solid #8d0000; border-radius:50%; vertical-align:middle; }
+.mackica-alert svg { width:15px; height:15px; }
+.mackica-panel { width:800px; max-width:calc(100% - 24px); box-sizing:border-box; margin:14px auto; padding:12px; text-align:left; background:papayawhip; border:2px ridge #b69a72; }
+.mackica-panel h1 { text-align:center; font-size:22px; color:#68406d; }
+.mackica-item { margin:10px 0; padding:10px; border:2px ridge #a78a63; background:rgba(255,255,255,.55); }
+.mackica-item a { display:inline-block; margin-bottom:6px; }
+.mackica-meta { font-size:12px; color:#654d3a; margin:5px 0; }
+.mackica-body { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; }
+.mackica-owner-form, .mackica-compose { margin:14px 0; padding:10px; border:1px dashed #94734d; }
+.mackica-panel input, .mackica-panel textarea { box-sizing:border-box; width:100%; max-width:100%; margin:5px 0 10px; padding:8px; }
+.mackica-panel textarea { min-height:120px; }
+.mackica-stamp { width:92px; height:auto; vertical-align:middle; margin-left:9px; }
+@media(max-width:600px) { .mackica-panel { width:100%; max-width:100%; margin:0; } }
