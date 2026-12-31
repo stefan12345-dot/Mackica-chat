@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="sr">
+  <head>
+    <meta charset="utf-8">
+    <title>/www.mackica-chat.iz.rs/</title>
+    <link rel="stylesheet" href="css.css" />
+  </head>
+  <body>
+
+    <br>
+
+    <div class="page">
+
+      www.mackica-chat.iz.rs
+
+      
+<br>
+
+      <div class="naslov">
+
+        <span>Zabava 24/7. Upadajte svi</span>
+
+      </div>
+
+     <div class="datum-i-vreme" id="currentTime">
+
+     </div>
+
+     <br>
+
+<img class="linija" src="https://divljakusica.in/line1.gif">
+
+     <br>
+     
+     <img class="welcome" src="https://i8.glitter-graphics.org/pub/947/947588nhoc9uceak.gif">
+
+   <br><br>
+
+     <img class="linija" src="https://divljakusica.in/line1.gif">
+
+     <br><br>
+
+
+     <img class="purple-smile" src="https://rajchat.org/smile/raz.gif" alt="bilbord administracije">
+
+
+<br><br>
+
+<div class="razglas">
+
+<marquee>
+  Ovde ide razglas od administracije
+</marquee>
+
+</div>
+
+<br><br>
+
+
+<div id="mackica-statistika">
+   <strong>Članovi chata:</strong> <span id="stat-ukupno">...</span> |
+   <strong>Aktivni:</strong> <span id="stat-aktivni">...</span><br>
+   <strong>Muški:</strong> <span id="stat-muski">...</span> |
+   <strong>Ženski:</strong> <span id="stat-zenski">...</span>
+   </div><br>
+<div class="login">
+
+<form id="login-form">
+
+<span>Nick ili ID: </span>
+
+<br>
+
+<input type="text" id="nick-id" autocomplete="username" required>
+
+<br>
+
+<span>Password:</span>
+
+<br>
+
+<input type="password" id="password" autocomplete="current-password" required>
+
+<br><br>
+
+<button type="submit" class="login-btn">Udji</button> <a href="registracija.php">Registracija</a>
+
+<p id="login-message" class="captcha-message" aria-live="polite"></p>
+</form>
+
+<br><br>
+
+
+
+
+
+
+</div>
+
+
+
+     </div>
+
+
+
+
+
+  
+
+    <script src="script.js"></script>
+    <script src="login.js"></script>
+  <script>
+(function(){
+ const token=sessionStorage.getItem('mackicaToken');
+ if(!token)return;
+ const ping=()=>fetch('/api.php?action=presence',{method:'POST',headers:{Authorization:'Bearer '+token}}).catch(()=>{});
+ ping();setInterval(ping,15000);
+})();
+</script>
+<script>
+async function osveziStatistiku(){
+ try{
+  const r=await fetch('/api.php?action=stats',{cache:'no-store'});
+  const d=await r.json();if(!r.ok)return;
+  document.getElementById('stat-ukupno').textContent=d.ukupno;
+  document.getElementById('stat-aktivni').textContent=d.aktivni;
+  document.getElementById('stat-muski').textContent=d.muski;
+  document.getElementById('stat-zenski').textContent=d.zenski;
+ }catch{}
+}
+osveziStatistiku();setInterval(osveziStatistiku,10000);
+</script>
+</body>
+</html>
