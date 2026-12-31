@@ -87,6 +87,17 @@ function db_exec(string $sql, array $args = []): array {
     }
     return ['rows' => $rows, 'last_insert_rowid' => isset($result['last_insert_rowid']) ? (int)$result['last_insert_rowid'] : null, 'affected_row_count' => (int)($result['affected_row_count'] ?? 0)];
 }
+function mackica_scrypt(string $password, string $salt): string {
+    // Libsodium je nativan i mnogo brži od čiste PHP implementacije.
+    // Parametri daju isti rezultat kao Node crypto.scrypt(password, salt, 64).
+    if (function_exists('sodium_crypto_pwhash_scryptsalsa208sha256')) {
+        return sodium_crypto_pwhash_scryptsalsa208sha256(64, $password, $salt, 524288, 16777216);
+    }
+    if (function_exists('Cast\Crypto\Scrypt\scrypt')) {
+        return \Cast\Crypto\Scrypt\scrypt($password, $salt, 16384, 8, 1, 64);
+    }
+    throw new RuntimeException('PHP nema dostupnu Scrypt podršku.');
+}
 function inicijalizuj(): void {
     static $done = false;
     if ($done) return;
@@ -159,8 +170,7 @@ try {
         if (!in_array($body['drzava'] ?? '', ['Srbija','Bosna','Crna Gora','Hrvatska'], true)) odgovor(['greska' => 'Izaberite državu.'], 400);
         if (ulen($about) > 500) odgovor(['greska' => 'Polje "O sebi" može imati najviše 500 znakova.'], 400);
         $salt = bin2hex(random_bytes(16));
-        if (!function_exists('Cast\\Crypto\\Scrypt\\scrypt')) throw new RuntimeException('Nedostaje PHP scrypt biblioteka.');
-        $hash = \Cast\Crypto\Scrypt\scrypt($password, $salt, 16384, 8, 1, 64);
+        $hash = bin2hex(mackica_scrypt($password, $salt));
         try {
             $r = db_exec('INSERT INTO users (nick,nick_key,password_hash,salt,ime,pol,datum_rodjenja,drzava,o_sebi) VALUES (?,?,?,?,?,?,?,?,?) RETURNING id', [
                 $nick,nick_key($nick),$hash,$salt,$ime,$body['pol'],sprintf('%04d-%02d-%02d',$year,$month+1,$day),$body['drzava'],$about
@@ -175,6 +185,8 @@ try {
     }
 
     if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        // Tabele sesija/prisustva kreiraj pri prvom pokušaju prijave.
+        inicijalizuj();
         $input = tekst($body['nickIliId'] ?? '');
         $password = is_string($body['password'] ?? null) ? $body['password'] : '';
         if ($input === '' || $password === '' || strlen($password) > 100) odgovor(['greska' => 'Upišite nick ili ID i password.'], 400);
@@ -182,10 +194,11 @@ try {
         $r = db_exec('SELECT id,nick,password_hash,salt FROM users WHERE ' . ($byId ? 'id' : 'nick_key') . '=?', [$byId ? (int)$input : nick_key($input)]);
         $user = $r['rows'][0] ?? null;
         $valid = false;
-        if ($user && function_exists('Cast\\Crypto\\Scrypt\\scrypt')) {
-            $computed = \Cast\Crypto\Scrypt\scrypt($password, $user['salt'], 16384, 8, 1, 64);
+        if ($user) {
+            $computed = mackica_scrypt($password, (string)$user['salt']);
             $stored = (string)$user['password_hash'];
-            $valid = hash_equals($stored, $computed) || hash_equals($stored, bin2hex($computed));
+            // Podržava stare Node naloge (hex) i ranije PHP naloge (raw).
+            $valid = hash_equals($stored, bin2hex($computed)) || hash_equals($stored, $computed);
         }
         if (!$valid) odgovor(['greska' => 'Pogrešan nick/ID ili password.'], 401);
         $token = bin2hex(random_bytes(32));
