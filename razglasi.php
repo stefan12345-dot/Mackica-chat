@@ -20,9 +20,9 @@ if (!sessionStorage.getItem('mackicaToken')) location.replace('index.php');
 </script>
 <main class="mackica-panel">
 <h1>Razglasi administracije</h1>
-<p style="text-align:center"><a href="pocetna.php">← Nazad na početnu</a></p>
+<p style="text-align:center"><button type="button" onclick="location.href='pocetna.php'">← Nazad na početnu</button></p>
 <?php if ($isOwner): ?>
-<p style="text-align:center"><a href="novirazglas.php">Objavi novi razglas</a></p>
+<p style="text-align:center"><button type="button" onclick="location.href='novirazglas.php'">Objavi novi razglas</button></p>
 <?php endif; ?>
 <div id="razglasi-lista" class="razglasi-lista">Učitavanje razglasa...</div>
 </main>
@@ -30,6 +30,19 @@ if (!sessionStorage.getItem('mackicaToken')) location.replace('index.php');
 const lista = document.getElementById('razglasi-lista');
 const apiUrl = new URL('api.php', window.location.href).toString();
 
+async function obrisiRazglas(id) {
+  if (!confirm('Da li sigurno želiš da obrišeš razglas #' + id + '?')) return;
+  try {
+    const r = await fetch(apiUrl + '?action=razglas_delete', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+sessionStorage.getItem('mackicaToken')},
+      body:JSON.stringify({id})
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.greska || 'Brisanje nije uspelo.');
+    await ucitajRazglase();
+  } catch(err) { alert(err.message); }
+}
 function bezbedanTekst(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
@@ -43,7 +56,7 @@ async function ucitajRazglase() {
       lista.textContent = 'Trenutno nema objavljenih razglasa.';
       return;
     }
-    lista.innerHTML = items.map(x => '<article class="razglas-stavka"><div class="razglas-meta">Razglas #'+Number(x.id)+' • '+bezbedanTekst(x.author_nick)+' • '+bezbedanTekst(x.created_at)+'</div><p>'+bezbedanTekst(x.message)+'</p></article>').join('');
+    lista.innerHTML = items.map(x => '<article class="razglas-stavka"><div class="razglas-meta">Razglas #'+Number(x.id)+' • '+bezbedanTekst(x.author_nick)+' • '+bezbedanTekst(x.created_at)+'</div><p>'+bezbedanTekst(x.message)+'</p>' + (Number(sessionStorage.getItem('mackicaId')) === 1 ? '<div class="razglas-akcije"><button type="button" onclick="location.href=\'izmenirazglas.php?id='+Number(x.id)+'\'">Izmeni</button> <button type="button" onclick="obrisiRazglas('+Number(x.id)+')">Obriši</button></div>' : '') + '</article>').join('');
   } catch(err) {
     lista.textContent = 'Ne mogu da učitam razglase: ' + (err instanceof TypeError ? 'pregledač ne može da uspostavi vezu sa api.php (NetworkError). Proveri da li je PHP aplikacija redeploy-ovana.' : err.message);
   }
