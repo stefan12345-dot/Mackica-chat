@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inbox - Mackica Chat</title><link rel="stylesheet" href="css.css"></head>
-<body><main class="mackica-panel"><div style="text-align:center"><a href="pocetna.html">Početna</a> <a href="obavestenja.html">Obaveštenja</a></div><h1>Inbox - sanduče</h1><p><a href="novaporuka.html">Napiši poruku</a></p><div id="lista-pisama">Učitavanje sandučeta...</div></main>
+<body><main class="mackica-panel"><div style="text-align:center"><button type="button" onclick="location.href='pocetna.html'">Početna</button> <button type="button" onclick="location.href='obavestenja.html'">Obaveštenja</button></div><h1>Inbox - sanduče</h1><p><button type="button" onclick="location.href='novaporuka.html'">Napiši poruku</button></p><div id="lista-pisama">Učitavanje sandučeta...</div></main>
 <script>
 const token=sessionStorage.getItem('mackicaToken'),uid=Number(sessionStorage.getItem('mackicaId')),lista=document.getElementById('lista-pisama');
 function datum(v){return v?new Date(String(v).replace(' ','T')+'Z').toLocaleString('sr-RS'):'—'}
@@ -19,7 +19,7 @@ async function ucitaj(){
   const naslov=document.createElement('p');naslov.textContent=(dolazna?'Od: ':'Za: ')+x.sender_nick+(dolazna?' (ID '+x.sender_id+')':'');
   const meta=document.createElement('p');meta.textContent=datum(x.created_at);
   const tekst=document.createElement('p');tekst.style.whiteSpace='pre-wrap';tekst.textContent=x.body;
-  const nazad=document.createElement('p');const link=document.createElement('a');link.href='inbox.html';link.textContent='← Nazad u sanduče';nazad.append(link);
+  const nazad=document.createElement('p');const link=document.createElement('button');link.type='button';link.textContent='← Nazad u sanduče';link.onclick=()=>location.href='inbox.html';nazad.append(link);
   const forma=document.createElement('form');forma.style.marginTop='18px';
   const label=document.createElement('label');label.htmlFor='brzi-odgovor';label.textContent='Brzi odgovor:';
   const input=document.createElement('input');input.id='brzi-odgovor';input.type='text';input.maxLength=5000;input.placeholder='Napiši odgovor...';input.required=true;input.style.width='min(100%,500px)';
@@ -39,9 +39,9 @@ async function ucitaj(){
  }
  poruke.forEach(x=>{
   const dolazna=Number(x.recipient_id)===uid;
-  const link=document.createElement('p');const a=document.createElement('a');
-  a.href='inbox.html?id='+encodeURIComponent(x.id);
+  const link=document.createElement('p');const a=document.createElement('button');a.type='button';
   a.textContent=(dolazna?'Od: '+x.sender_nick:'Za: '+x.sender_nick)+' — '+datum(x.created_at);
+  a.onclick=()=>location.href='inbox.html?id='+encodeURIComponent(x.id);
   link.append(a);
   if(dolazna&&!x.read_at){const neu=document.createElement('small');neu.textContent=' NEW';neu.style.color='red';neu.style.fontSize='9px';link.append(neu);}
   lista.append(link);
