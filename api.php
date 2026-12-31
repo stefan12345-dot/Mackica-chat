@@ -228,7 +228,7 @@ try {
     $u = zahtev_prijavu();
 
     if ($action === 'obavestenja' && $_SERVER['REQUEST_METHOD'] === 'GET') {
-        $r = db_exec("SELECT a.id,a.title,a.body,a.created_at,a.author_nick,CASE WHEN ar.user_id IS NULL THEN 0 ELSE 1 END AS procitano FROM announcements a LEFT JOIN announcement_reads ar ON ar.announcement_id=a.id AND ar.user_id=? WHERE a.audience='all' OR EXISTS (SELECT 1 FROM announcement_recipients ap WHERE ap.announcement_id=a.id AND ap.user_id=?) ORDER BY a.id DESC", [(int)$u['id'],(int)$u['id']]);
+        $r = db_exec("SELECT a.id,a.title,a.body,a.created_at,a.author_nick,CASE WHEN EXISTS (SELECT 1 FROM announcement_reads ar WHERE ar.announcement_id=a.id AND ar.user_id=?) THEN 1 ELSE 0 END AS procitano FROM announcements a WHERE a.audience='all' OR EXISTS (SELECT 1 FROM announcement_recipients ap WHERE ap.announcement_id=a.id AND ap.user_id=?) ORDER BY a.id DESC", [(int)$u['id'],(int)$u['id']]);
         odgovor(['obavestenja' => $r['rows']]);
     }
     if ($action === 'obavestenja_korisnici' && $_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -254,8 +254,9 @@ try {
         odgovor(['uspesno' => true], 201);
     }
     if ($action === 'obavestenja_read_all' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        db_exec("INSERT OR IGNORE INTO announcement_reads (announcement_id,user_id) SELECT a.id,? FROM announcements a WHERE a.audience='all' OR EXISTS (SELECT 1 FROM announcement_recipients ap WHERE ap.announcement_id=a.id AND ap.user_id=?)", [(int)$u['id'],(int)$u['id']]);
-        odgovor(['uspesno' => true]);
+        $uid = (int)$u['id'];
+        $marked = db_exec("INSERT INTO announcement_reads (announcement_id,user_id) SELECT a.id,? FROM announcements a WHERE (a.audience='all' OR EXISTS (SELECT 1 FROM announcement_recipients ap WHERE ap.announcement_id=a.id AND ap.user_id=?)) AND NOT EXISTS (SELECT 1 FROM announcement_reads ar WHERE ar.announcement_id=a.id AND ar.user_id=?)", [$uid,$uid,$uid]);
+        odgovor(['uspesno' => true, 'oznaceno' => $marked['affected_row_count']]);
     }
     if ($action === 'obavestenja_read' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         db_exec('INSERT OR IGNORE INTO announcement_reads (announcement_id,user_id) VALUES (?,?)', [(int)($_GET['id'] ?? 0),(int)$u['id']]);
@@ -281,8 +282,8 @@ try {
         odgovor(['uspesno' => true], 201);
     }
     if ($action === 'inbox_read_all' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        db_exec('UPDATE inbox_messages SET read_at=CURRENT_TIMESTAMP WHERE recipient_id=? AND read_at IS NULL', [(int)$u['id']]);
-        odgovor(['uspesno' => true]);
+        $marked = db_exec('UPDATE inbox_messages SET read_at=CURRENT_TIMESTAMP WHERE recipient_id=? AND read_at IS NULL', [(int)$u['id']]);
+        odgovor(['uspesno' => true, 'oznaceno' => $marked['affected_row_count']]);
     }
     if ($action === 'inbox_read' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         db_exec('UPDATE inbox_messages SET read_at=CURRENT_TIMESTAMP WHERE id=? AND recipient_id=?', [(int)($_GET['id'] ?? 0),(int)$u['id']]);
