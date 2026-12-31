@@ -205,14 +205,37 @@ a:hover {
   display:inline-block;
   min-width:250px;
   margin:4px auto 12px;
-  padding:8px 14px;
-  border:2px ridge #b69a72;
-  background:#fff8e8;
+  padding:0;
+  border:0;
+  background:transparent;
   color:#56346c;
   line-height:1.9;
   text-align:center;
 }
 .mackica-pol-stat { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
-.mackica-pol-ikona { width:17px; height:17px; vertical-align:middle; }
-.mackica-pol-ikona.muski { color:#2468a5; }
-.mackica-pol-ikona.zenski { color:#d34b91; }
+.mackica-pol-ikona { width:22px; height:22px; object-fit:contain; vertical-align:middle; }
+
+
+
+/* Izbor retro tema za početnu aplikacije */
+body.mackica-tema-klasik { background:url("https://i7.glitter-graphics.org/pub/2728/2728597xpdvfoj0d4.jpg") repeat; }
+body.mackica-tema-bombona { background:#f9dce9; }
+body.mackica-tema-menta { background:#d8f0df; }
+body.mackica-tema-lavanda { background:#e8ddf6; }
+body.mackica-tema-nebo { background:#dcecf8; }
+body.mackica-tema-zalazak { background:#f8dfc8; }
+body.mackica-tema-bombona .pocetna-page { background:#fff0f6; border-color:#d58bad; }
+body.mackica-tema-menta .pocetna-page { background:#effff1; border-color:#76aa85; }
+body.mackica-tema-lavanda .pocetna-page { background:#f7f0ff; border-color:#a58bc6; }
+body.mackica-tema-nebo .pocetna-page { background:#f0f8ff; border-color:#7da8cc; }
+body.mackica-tema-zalazak .pocetna-page { background:#fff1e4; border-color:#c58c61; }
+.teme-lista { margin:14px auto; text-align:center; }
+.tema-opcija { display:inline-block; min-width:145px; margin:6px; padding:10px; border:3px ridge #a88c68; cursor:pointer; font: bold 14px Georgia,serif; }
+.tema-opcija small { display:block; margin-top:5px; font-weight:normal; }
+.tema-opcija[data-theme="klasik"] { background:#fff1d8; color:#68406d; }
+.tema-opcija[data-theme="bombona"] { background:#f9dce9; color:#8b315b; }
+.tema-opcija[data-theme="menta"] { background:#d8f0df; color:#28613c; }
+.tema-opcija[data-theme="lavanda"] { background:#e8ddf6; color:#60447d; }
+.tema-opcija[data-theme="nebo"] { background:#dcecf8; color:#315e85; }
+.tema-opcija[data-theme="zalazak"] { background:#f8dfc8; color:#86502d; }
+.tema-opcija.izabrana { outline:3px double #7b2868; outline-offset:2px; }
