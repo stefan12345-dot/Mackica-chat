@@ -20,8 +20,13 @@ async function ucitaj(){
  if(!token){lista.textContent='Prijavite se da biste otvorili sanduče.';return;}
  const r=await fetch('/api.php?action=inbox',{headers:{Authorization:'Bearer '+token}}),d=await r.json();
  if(!r.ok){lista.textContent=d.greska||'Greška pri učitavanju.';return;}
- const poruke=d.poruke||[]; if(!poruke.length){lista.textContent='Sanduče je prazno.';return;}
+ const poruke=d.poruke||[];
  const id=new URLSearchParams(location.search).get('id');
+ if(!id){
+  await fetch('/api.php?action=inbox_read_all',{method:'POST',headers:{Authorization:'Bearer '+token}});
+  poruke.forEach(x=>{if(Number(x.recipient_id)===uid)x.read_at=x.read_at||'read';});
+ }
+ if(!poruke.length){lista.textContent='Sanduče je prazno.';return;}
  if(id){
   const x=poruke.find(p=>String(p.id)===id && (Number(p.recipient_id)===uid || Number(p.sender_id)===uid));
   if(!x){lista.textContent='Poruka nije pronađena.';return;}
