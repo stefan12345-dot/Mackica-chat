@@ -113,14 +113,14 @@
 (function(){
  const token=sessionStorage.getItem('mackicaToken');
  if(!token)return;
- const ping=()=>fetch('/api.php?action=presence',{method:'POST',headers:{Authorization:'Bearer '+token}}).catch(()=>{});
+ const ping=()=>fetch('api.php?action=presence',{method:'POST',headers:{Authorization:'Bearer '+token}}).catch(()=>{});
  ping();setInterval(ping,15000);
 })();
 </script>
 <script>
 async function osveziRazglas(){
  try{
-  const r=await fetch('/api.php?action=razglasi',{cache:'no-store'});
+  const r=await fetch('api.php?action=razglasi',{cache:'no-store'});
   const d=await r.json();
   const tekst=document.getElementById('mackica-razglas-tekst');
   if(!r.ok || !tekst)return;
@@ -134,7 +134,7 @@ setInterval(osveziRazglas,10000);
 <script>
 async function osveziStatistiku(){
  try{
-  const r=await fetch('/api.php?action=stats',{cache:'no-store'});
+  const r=await fetch('api.php?action=stats',{cache:'no-store'});
   const d=await r.json();if(!r.ok)return;
   document.getElementById('stat-ukupno').textContent=d.ukupno;
   document.getElementById('stat-aktivni').textContent=d.aktivni;
@@ -142,7 +142,7 @@ async function osveziStatistiku(){
   document.getElementById('stat-zenski').textContent=d.zenski;
  }catch{}
 }
-fetch('/api.php?action=setup').finally(()=>{osveziStatistiku();setInterval(osveziStatistiku,10000);});
+fetch('api.php?action=setup').finally(()=>{osveziStatistiku();setInterval(osveziStatistiku,10000);});
 </script>
 </body>
 </html>
