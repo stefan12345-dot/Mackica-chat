@@ -198,3 +198,21 @@ a:hover {
   from { transform:translate3d(0,0,0); }
   to { transform:translate3d(-100%,0,0); }
 }
+
+
+/* Pocetna statistika - retro prikaz */
+.mackica-statistika {
+  display:inline-block;
+  min-width:250px;
+  margin:4px auto 12px;
+  padding:8px 14px;
+  border:2px ridge #b69a72;
+  background:#fff8e8;
+  color:#56346c;
+  line-height:1.9;
+  text-align:center;
+}
+.mackica-pol-stat { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+.mackica-pol-ikona { width:17px; height:17px; vertical-align:middle; }
+.mackica-pol-ikona.muski { color:#2468a5; }
+.mackica-pol-ikona.zenski { color:#d34b91; }
