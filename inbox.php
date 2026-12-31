@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inbox - Mackica Chat</title><link rel="stylesheet" href="css.css"></head>
+<body><main class="mackica-panel"><div style="text-align:center"><button type="button" onclick="location.href='pocetna.php'">Početna</button> <button type="button" onclick="location.href='obavestenja.php'">Obaveštenja</button></div><h1>Inbox - sanduče</h1><p><button type="button" onclick="location.href='novaporuka.php'">Napiši poruku</button></p><div id="lista-pisama">Učitavanje sandučeta...</div></main>
+<script>
+const token=sessionStorage.getItem('mackicaToken'),uid=Number(sessionStorage.getItem('mackicaId')),lista=document.getElementById('lista-pisama');
+function datum(v){return v?new Date(String(v).replace(' ','T')+'Z').toLocaleString('sr-RS'):'—'}
+async function ucitaj(){
+ if(!token){lista.textContent='Prijavite se da biste otvorili sanduče.';return;}
+ const r=await fetch('/api.php?action=inbox',{headers:{Authorization:'Bearer '+token}}),d=await r.json();
+ if(!r.ok){lista.textContent=d.greska||'Greška pri učitavanju.';return;}
+ const poruke=d.poruke||[]; if(!poruke.length){lista.textContent='Sanduče je prazno.';return;}
+ const id=new URLSearchParams(location.search).get('id');
+ if(id){
+  const x=poruke.find(p=>String(p.id)===id && (Number(p.recipient_id)===uid || Number(p.sender_id)===uid));
+  if(!x){lista.textContent='Poruka nije pronađena.';return;}
+  const dolazna=Number(x.recipient_id)===uid;
+  const kome=dolazna?Number(x.sender_id):Number(x.recipient_id);
+  if(dolazna&&!x.read_at) await fetch('/api.php?action=inbox_read&id='+encodeURIComponent(id),{method:'POST',headers:{Authorization:'Bearer '+token}});
+  const naslov=document.createElement('p');naslov.textContent=(dolazna?'Od: ':'Za: ')+x.sender_nick+(dolazna?' (ID '+x.sender_id+')':'');
+  const meta=document.createElement('p');meta.textContent=datum(x.created_at);
+  const tekst=document.createElement('p');tekst.style.whiteSpace='pre-wrap';tekst.textContent=x.body;
+  const nazad=document.createElement('p');const link=document.createElement('button');link.type='button';link.textContent='← Nazad u sanduče';link.onclick=()=>location.href='inbox.php';nazad.append(link);
+  const forma=document.createElement('form');forma.style.marginTop='18px';
+  const label=document.createElement('label');label.phpFor='brzi-odgovor';label.textContent='Brzi odgovor:';
+  const input=document.createElement('input');input.id='brzi-odgovor';input.type='text';input.maxLength=5000;input.placeholder='Napiši odgovor...';input.required=true;input.style.width='min(100%,500px)';
+  const dugme=document.createElement('button');dugme.type='submit';dugme.textContent='Pošalji odgovor';
+  const status=document.createElement('p');status.setAttribute('aria-live','polite');
+  forma.append(label,document.createElement('br'),input,dugme,status);
+  forma.addEventListener('submit',async e=>{
+   e.preventDefault();dugme.disabled=true;status.textContent='Slanje...';
+   try{
+    const odgovor=await fetch('/api.php?action=inbox_create',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({kome:String(kome),poruka:input.value})});
+    const podaci=await odgovor.json();if(!odgovor.ok)throw new Error(podaci.greska||'Greška pri slanju odgovora.');
+    location.href='uspeh.php?tip=odgovor';
+   }catch(err){status.textContent=err.message||'Greška pri slanju.';dugme.disabled=false;}
+  });
+  lista.replaceChildren(nazad,naslov,meta,tekst,forma);
+  return;
+ }
+ poruke.forEach(x=>{
+  const dolazna=Number(x.recipient_id)===uid;
+  const link=document.createElement('p');const a=document.createElement('button');a.type='button';
+  a.textContent=(dolazna?'Od: '+x.sender_nick:'Za: '+x.sender_nick)+' — '+datum(x.created_at);
+  a.onclick=()=>location.href='inbox.php?id='+encodeURIComponent(x.id);
+  link.append(a);
+  if(dolazna&&!x.read_at){const neu=document.createElement('small');neu.textContent=' NEW';neu.style.color='red';neu.style.fontSize='9px';link.append(neu);}
+  lista.append(link);
+ });
+}
+ucitaj();
+</script><script>
+(function(){
+ const token=sessionStorage.getItem('mackicaToken');
+ if(!token)return;
+ const ping=()=>fetch('/api.php?action=presence',{method:'POST',headers:{Authorization:'Bearer '+token}}).catch(()=>{});
+ ping();setInterval(ping,15000);
+})();
+</script>
+</body></html>
