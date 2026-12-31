@@ -267,3 +267,64 @@ body.mackica-tema-zalazak .page2 { background-color:#fff1e4; border-color:#c58c6
 .mackica-galerija-stavka img { display:block; width:100%; height:150px; object-fit:contain; border:1px solid #b69a72; background:#fff; }
 .mackica-galerija-stavka small { display:block; margin-top:4px; overflow-wrap:anywhere; }
 @media(max-width:600px) { .mackica-galerija-stavka { width:44%; } .mackica-galerija-stavka img { height:120px; } }
+
+
+/* Prilagođavanje telefonskim ekranima – zadržan klasičan izgled sajta */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+img, video, iframe { max-width:100%; }
+input, select, textarea, button { max-width:100%; }
+button, input, select, textarea { font:inherit; }
+body { overflow-x:hidden; }
+
+@media screen and (max-width: 768px) {
+  body { min-width:0; font-size:16px; }
+  .page, .page2, .pocetna-page, .mackica-panel {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+    margin:0 auto !important;
+    border-radius:0;
+  }
+  .page { padding:8px; }
+  .page2 { padding:10px; }
+  .pocetna-page, .mackica-panel { padding:10px; }
+  .mackica-panel h1 { font-size:21px; line-height:1.25; }
+  .naslov, .datum-i-vreme { margin:8px 2px; padding:8px 5px; overflow-wrap:anywhere; }
+  .welcome, .pocetna-welcome { width:auto; max-width:90%; height:auto; }
+  .linija, .pocetna-linija { max-width:100%; height:auto; min-height:2px; }
+  .login { max-width:100%; }
+  .login input, .mackica-panel input, .mackica-panel select,
+  .mackica-panel textarea, .page2 input, .page2 select {
+    width:100% !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+    font-size:16px;
+    padding:10px 8px;
+  }
+  button, .login button {
+    min-height:40px;
+    padding:7px 10px;
+    margin:3px 2px;
+    white-space:normal;
+  }
+  .mackica-nav { gap:5px; line-height:1.5; }
+  .mackica-nav button, .mackica-nav a { margin:2px; }
+  .pocetna-top, .pocetna-sadrzaj { overflow-wrap:anywhere; }
+  .mackica-statistika { min-width:0; max-width:100%; line-height:1.7; }
+  .mackica-pol-stat { margin:3px 4px; }
+  .razglas-stavka, .razglas-forma { overflow-wrap:anywhere; }
+  .razglas-akcije { display:flex; flex-wrap:wrap; gap:5px; }
+  .mackica-galerija-stavka { width:46%; min-width:0; max-width:48%; }
+  .mackica-galerija-stavka img { width:100%; height:125px; }
+  .captcha-code { max-width:100%; box-sizing:border-box; font-size:22px; letter-spacing:4px; }
+  table { max-width:100%; }
+}
+
+@media screen and (max-width: 380px) {
+  body { font-size:15px; }
+  .page, .page2, .pocetna-page, .mackica-panel { padding:7px !important; }
+  .mackica-panel h1 { font-size:19px; }
+  .mackica-galerija-stavka img { height:105px; }
+  .mackica-statistika { font-size:14px; }
+}
