@@ -23,7 +23,9 @@ async function ucitaj(){
  const poruke=d.poruke||[];
  const id=new URLSearchParams(location.search).get('id');
  if(!id){
-  await fetch('/api.php?action=inbox_read_all',{method:'POST',headers:{Authorization:'Bearer '+token}});
+  const oznacavanje=await fetch('/api.php?action=inbox_read_all',{method:'POST',headers:{Authorization:'Bearer '+token},cache:'no-store'});
+  const rezultat=await oznacavanje.json();
+  if(!oznacavanje.ok || !rezultat.uspesno) throw new Error(rezultat.greska||'Poruke nisu označene kao pročitane.');
   poruke.forEach(x=>{if(Number(x.recipient_id)===uid)x.read_at=x.read_at||'read';});
  }
  if(!poruke.length){lista.textContent='Sanduče je prazno.';return;}
@@ -64,7 +66,7 @@ async function ucitaj(){
   lista.append(link);
  });
 }
-ucitaj();
+ucitaj().catch(err=>{lista.textContent='Greška: '+(err.message||'Nije moguće označiti poruke kao pročitane.');});
 </script><script>
 (function(){
  const token=sessionStorage.getItem('mackicaToken');
