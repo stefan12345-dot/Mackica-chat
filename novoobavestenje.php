@@ -2,6 +2,11 @@
 <html lang="sr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Novo obaveštenje - Mackica Chat</title><link rel="stylesheet" href="css.css"></head>
 <body>
+<script id="mackica-auth-guard">
+if (!sessionStorage.getItem('mackicaToken')) {
+  location.replace('index.php');
+}
+</script>
 <main class="mackica-panel">
   <div style="text-align:center"><button type="button" onclick="location.href='pocetna.php'">Početna</button> <button type="button" onclick="location.href='obavestenja.php'">Obaveštenja</button></div>
   <h1>Novo obaveštenje</h1>
