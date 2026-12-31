@@ -234,3 +234,26 @@ body.mackica-tema-zalazak .pocetna-page { background:#fff1e4; border-color:#c58c
 .teme-lista a { color:#0000ee; text-decoration:underline; font-family:"Times New Roman",Times,serif; }
 .teme-lista a:visited { color:#551a8b; }
 .teme-lista a:hover { color:#cc0000; }
+
+
+/* Boje izabrane teme primenjuju se na sve stranice osim index.php. */
+body.mackica-tema-bombona .mackica-panel,
+body.mackica-tema-bombona .pocetna-page,
+body.mackica-tema-bombona .page,
+body.mackica-tema-bombona .page2 { background-color:#fff0f6; border-color:#d58bad; }
+body.mackica-tema-menta .mackica-panel,
+body.mackica-tema-menta .pocetna-page,
+body.mackica-tema-menta .page,
+body.mackica-tema-menta .page2 { background-color:#effff1; border-color:#76aa85; }
+body.mackica-tema-lavanda .mackica-panel,
+body.mackica-tema-lavanda .pocetna-page,
+body.mackica-tema-lavanda .page,
+body.mackica-tema-lavanda .page2 { background-color:#f7f0ff; border-color:#a58bc6; }
+body.mackica-tema-nebo .mackica-panel,
+body.mackica-tema-nebo .pocetna-page,
+body.mackica-tema-nebo .page,
+body.mackica-tema-nebo .page2 { background-color:#f0f8ff; border-color:#7da8cc; }
+body.mackica-tema-zalazak .mackica-panel,
+body.mackica-tema-zalazak .pocetna-page,
+body.mackica-tema-zalazak .page,
+body.mackica-tema-zalazak .page2 { background-color:#fff1e4; border-color:#c58c61; }
