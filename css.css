@@ -174,3 +174,27 @@ a:hover {
 .razglas-forma input { box-sizing:border-box; width:100%; max-width:100%; padding:7px; }
 .razglas-forma button { margin-top:8px; }
 .razglas-poruka { min-height:1.2em; }
+
+
+/* Lagani, neprekidni marquee na početnoj stranici */
+.mackica-marquee {
+  display:block;
+  width:100%;
+  overflow:hidden;
+  white-space:nowrap;
+  position:relative;
+}
+.mackica-marquee span {
+  display:inline-block;
+  white-space:nowrap;
+  padding-left:100%;
+  transform:translate3d(0,0,0);
+}
+.mackica-marquee span.mackica-marquee-run {
+  animation:mackica-marquee-pomeri 18s linear infinite;
+  will-change:transform;
+}
+@keyframes mackica-marquee-pomeri {
+  from { transform:translate3d(0,0,0); }
+  to { transform:translate3d(-100%,0,0); }
+}
