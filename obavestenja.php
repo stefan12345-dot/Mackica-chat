@@ -24,7 +24,9 @@ async function ucitaj(){
  if(!r.ok){lista.textContent=d.greska||'Greška pri učitavanju.';return;}
  const id=new URLSearchParams(location.search).get('id'),stavke=d.obavestenja||[];
  if(!id){
-  await fetch('/api.php?action=obavestenja_read_all',{method:'POST',headers:{Authorization:'Bearer '+token}});
+  const oznacavanje=await fetch('/api.php?action=obavestenja_read_all',{method:'POST',headers:{Authorization:'Bearer '+token},cache:'no-store'});
+  const rezultat=await oznacavanje.json();
+  if(!oznacavanje.ok || !rezultat.uspesno) throw new Error(rezultat.greska||'Obaveštenja nisu označena kao pročitana.');
   stavke.forEach(x=>x.procitano=1);
  }
  if(id){
@@ -40,7 +42,7 @@ async function ucitaj(){
  else{stavke.forEach(x=>{const p=document.createElement('p'),a=document.createElement('button');a.type='button';a.onclick=()=>location.href='obavestenja.php?id='+encodeURIComponent(x.id);a.textContent=x.title;p.append(a);if(!Number(x.procitano)){const neu=document.createElement('small');neu.textContent=' NEW';neu.style.color='red';neu.style.fontSize='9px';p.append(neu);}lista.append(p);});}
 }
 if(uid===1)document.getElementById('owner-form').hidden=false;
-ucitaj();
+ucitaj().catch(err=>{lista.textContent='Greška: '+(err.message||'Nije moguće označiti obaveštenja kao pročitana.');});
 </script><script>
 (function(){
  const token=sessionStorage.getItem('mackicaToken');
