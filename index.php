@@ -57,12 +57,7 @@
 <br><br>
 
 
-<div id="mackica-statistika">
-   <strong>Članovi chata:</strong> <span id="stat-ukupno">...</span> |
-   <strong>Aktivni:</strong> <span id="stat-aktivni">...</span><br>
-   <strong>Muški:</strong> <span id="stat-muski">...</span> |
-   <strong>Ženski:</strong> <span id="stat-zenski">...</span>
-   </div><br>
+
 <div class="login">
 
 <form id="login-form">
@@ -97,7 +92,15 @@
 
 </div>
 
-
+<br>
+<div id="mackica-statistika" class="mackica-statistika">
+  <strong>Članovi chata:</strong> <span id="stat-ukupno">...</span><br>
+  <strong>Trenutno aktivnih:</strong> <span id="stat-aktivni">...</span><br>
+  <span class="mackica-pol-stat"><svg class="mackica-pol-ikona muski" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="15" r="5" fill="currentColor"/><path d="M13 11 21 3M15 3h6v6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg> Muškaraca: <span id="stat-muski">...</span></span>
+  &nbsp;&nbsp;
+  <span class="mackica-pol-stat"><svg class="mackica-pol-ikona zenski" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5" fill="currentColor"/><path d="M12 13v9M8 18h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg> Žena: <span id="stat-zenski">...</span></span>
+</div>
+<br>
 
      </div>
 
