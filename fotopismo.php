@@ -13,7 +13,8 @@ if (empty($_SESSION['mackica_id'])) {
 <title>Foto pismo - Mackica Chat</title>
 <link rel="stylesheet" href="css.css">
 </head>
-<body>
+<?php $mackicaTema = $_SESSION['mackica_theme'] ?? 'klasik'; $mackicaTeme = ['klasik','bombona','menta','lavanda','nebo','zalazak']; if (!in_array($mackicaTema, $mackicaTeme, true)) $mackicaTema = 'klasik'; ?>
+<body class="mackica-tema-<?= htmlspecialchars($mackicaTema, ENT_QUOTES, 'UTF-8') ?>">
 <script id="mackica-auth-guard">
 if (!sessionStorage.getItem('mackicaToken')) location.replace('index.php');
 </script>
