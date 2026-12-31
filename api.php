@@ -230,7 +230,8 @@ try {
     }
 
     if ($action === 'razglasi' && $_SERVER['REQUEST_METHOD'] === 'GET') {
-        $r = db_exec('SELECT id,message,author_id,author_nick,created_at FROM chat_broadcasts ORDER BY id DESC LIMIT 100');
+        db_exec("CREATE TABLE IF NOT EXISTS mackica_nick_styles (user_id INTEGER PRIMARY KEY, style TEXT NOT NULL DEFAULT 'default', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+        $r = db_exec("SELECT b.id,b.message,b.author_id,b.author_nick,b.created_at,COALESCE(n.style,'default') AS nick_style FROM chat_broadcasts b LEFT JOIN mackica_nick_styles n ON n.user_id=b.author_id ORDER BY b.id DESC LIMIT 100");
         odgovor(['razglasi' => $r['rows']]);
     }
 
@@ -240,6 +241,20 @@ try {
     }
 
     $u = zahtev_prijavu();
+
+    if ($action === 'nick_style_get' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        db_exec("CREATE TABLE IF NOT EXISTS mackica_nick_styles (user_id INTEGER PRIMARY KEY, style TEXT NOT NULL DEFAULT 'default', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+        $style = db_exec('SELECT style FROM mackica_nick_styles WHERE user_id=?', [(int)$u['id']])['rows'][0]['style'] ?? 'default';
+        odgovor(['stil' => $style]);
+    }
+    if ($action === 'nick_style_set' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $style = tekst($body['stil'] ?? '');
+        $allowedStyles = ['default','crvena','plava','zelena','ljubicasta','roze','narandzasta','tirkizna','zlatna','gradient'];
+        if (!in_array($style, $allowedStyles, true)) odgovor(['greska' => 'Nepoznata boja nicka.'], 400);
+        db_exec("CREATE TABLE IF NOT EXISTS mackica_nick_styles (user_id INTEGER PRIMARY KEY, style TEXT NOT NULL DEFAULT 'default', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+        db_exec("INSERT INTO mackica_nick_styles (user_id,style) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET style=excluded.style, updated_at=CURRENT_TIMESTAMP", [(int)$u['id'],$style]);
+        odgovor(['uspesno' => true, 'stil' => $style]);
+    }
 
     if ($action === 'tema_get' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         db_exec("CREATE TABLE IF NOT EXISTS mackica_user_settings (user_id INTEGER PRIMARY KEY, theme TEXT NOT NULL DEFAULT 'klasik', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
