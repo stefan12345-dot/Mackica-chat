@@ -49,9 +49,7 @@ async function register(event) {
     const podaci = await odgovor.json();
     if (!odgovor.ok) throw new Error(podaci.greska);
 
-    form.reset();
-    nickMessage.textContent = '';
-    prikazi(captchaMessage, `Uspešna registracija, ${podaci.nick}! Vaš ID je ${podaci.id}. Zapamtite ga, možete se prijaviti i sa njim.`, true);
+    location.href = 'uspeh.html?tip=registracija&nick=' + encodeURIComponent(podaci.nick) + '&id=' + encodeURIComponent(podaci.id);
   } catch (err) {
     prikazi(captchaMessage, err.message, false);
   } finally {
