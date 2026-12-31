@@ -402,3 +402,28 @@ body { overflow-x:hidden; }
   button, .login button { font-size:12px !important; min-height:27px !important; }
   input, select, textarea { font-size:13px !important; }
 }
+
+
+/* Pocetna: jednostavan retro izgled bez modernih kutija */
+.pocetna-page {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.pocetna-naslov-trake {
+  display: block;
+  margin: 14px 0 6px;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  font-weight: bold;
+  box-shadow: none !important;
+}
+.pocetna-razglas { display: none !important; }
+.pocetna-sadrzaj {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
