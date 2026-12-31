@@ -102,8 +102,7 @@ function mackica_scrypt(string $password, string $salt): string {
 function inicijalizuj(): void {
     static $done = false;
     if ($done) return;
-    db_exec("CREATE TABLE IF NOT EXISTS api_sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
-    db_exec("CREATE TABLE IF NOT EXISTS user_presence (user_id INTEGER PRIMARY KEY, last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+    db_exec("CREATE TABLE IF NOT EXISTS mackica_sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
     $done = true;
 }
 function telo(): array {
@@ -124,9 +123,9 @@ function auth_user(): ?array {
         $header = $all['Authorization'] ?? $all['authorization'] ?? '';
     }
     if (!preg_match('/^Bearer\s+(.+)$/i', $header, $m)) return null;
-    $r = db_exec("SELECT u.id, u.nick FROM api_sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.created_at >= datetime('now','-30 days')", [hash('sha256', $m[1])]);
+    $r = db_exec("SELECT u.id, u.nick FROM mackica_sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.created_at >= datetime('now','-30 days')", [hash('sha256', $m[1])]);
     if (!$r['rows']) return null;
-    db_exec('INSERT INTO user_presence (user_id,last_seen) VALUES (?,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET last_seen=CURRENT_TIMESTAMP', [(int)$r['rows'][0]['id']]);
+    db_exec('UPDATE mackica_sessions SET last_seen=CURRENT_TIMESTAMP WHERE user_id=?', [(int)$r['rows'][0]['id']]);
     return $r['rows'][0];
 }
 function zahtev_prijavu(): array {
@@ -203,8 +202,7 @@ try {
         }
         if (!$valid) odgovor(['greska' => 'Pogrešan nick/ID ili password.'], 401);
         $token = bin2hex(random_bytes(32));
-        db_exec('INSERT INTO api_sessions (token,user_id) VALUES (?,?)', [hash('sha256', $token),(int)$user['id']]);
-        db_exec('INSERT INTO user_presence (user_id,last_seen) VALUES (?,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET last_seen=CURRENT_TIMESTAMP', [(int)$user['id']]);
+        db_exec('INSERT INTO mackica_sessions (token,user_id,last_seen) VALUES (?,?,CURRENT_TIMESTAMP)', [hash('sha256', $token),(int)$user['id']]);
         session_regenerate_id(true);
         $_SESSION['mackica_id'] = (int)$user['id'];
         $_SESSION['mackica_nick'] = (string)$user['nick'];
@@ -213,13 +211,12 @@ try {
 
     if ($action === 'stats' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $all = db_exec("SELECT COUNT(*) AS ukupno, SUM(CASE WHEN pol='muski' THEN 1 ELSE 0 END) AS muski, SUM(CASE WHEN pol='zenski' THEN 1 ELSE 0 END) AS zenski FROM users")['rows'][0] ?? [];
-        $active = db_exec("SELECT COUNT(*) AS broj FROM user_presence WHERE last_seen >= datetime('now','-45 seconds')")['rows'][0]['broj'] ?? 0;
+        $active = db_exec("SELECT COUNT(DISTINCT user_id) AS broj FROM mackica_sessions WHERE last_seen >= datetime('now','-45 seconds')")['rows'][0]['broj'] ?? 0;
         odgovor(['ukupno' => (int)($all['ukupno'] ?? 0), 'aktivni' => (int)$active, 'muski' => (int)($all['muski'] ?? 0), 'zenski' => (int)($all['zenski'] ?? 0)]);
     }
 
     if ($action === 'presence' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $u = zahtev_prijavu();
-        db_exec('INSERT INTO user_presence (user_id,last_seen) VALUES (?,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET last_seen=CURRENT_TIMESTAMP', [(int)$u['id']]);
         odgovor(['uspesno' => true]);
     }
 
