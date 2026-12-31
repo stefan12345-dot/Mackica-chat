@@ -19,7 +19,7 @@ async function checkNick() {
   const nick = nickInput.value.trim();
   if (!nick) { nickMessage.textContent = ''; return; }
   try {
-    const odgovor = await fetch(`/api/nick?nick=${encodeURIComponent(nick)}`);
+    const odgovor = await fetch(`/api.php?action=nick&nick=${encodeURIComponent(nick)}`);
     const podaci = await odgovor.json();
     if (nick !== nickInput.value.trim()) return;
     prikazi(nickMessage, podaci.poruka || podaci.greska, podaci.slobodan);
@@ -41,7 +41,7 @@ async function register(event) {
   const dugme = form.querySelector('button[type="submit"]');
   dugme.disabled = true;
   try {
-    const odgovor = await fetch('/api/register', {
+    const odgovor = await fetch('/api.php?action=register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(Object.fromEntries(new FormData(form))),
@@ -49,7 +49,7 @@ async function register(event) {
     const podaci = await odgovor.json();
     if (!odgovor.ok) throw new Error(podaci.greska);
 
-    location.href = 'uspeh.html?tip=registracija&nick=' + encodeURIComponent(podaci.nick) + '&id=' + encodeURIComponent(podaci.id);
+    location.href = 'uspeh.php?tip=registracija&nick=' + encodeURIComponent(podaci.nick) + '&id=' + encodeURIComponent(podaci.id);
   } catch (err) {
     prikazi(captchaMessage, err.message, false);
   } finally {
