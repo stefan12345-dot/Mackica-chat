@@ -209,6 +209,11 @@ try {
         odgovor(['id' => (int)$user['id'], 'nick' => $user['nick'], 'token' => $token]);
     }
 
+    if ($action === 'setup' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        inicijalizuj();
+        odgovor(['uspesno' => true]);
+    }
+
     if ($action === 'stats' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $all = db_exec("SELECT COUNT(*) AS ukupno, SUM(CASE WHEN pol='muski' THEN 1 ELSE 0 END) AS muski, SUM(CASE WHEN pol='zenski' THEN 1 ELSE 0 END) AS zenski FROM users")['rows'][0] ?? [];
         $active = db_exec("SELECT COUNT(DISTINCT user_id) AS broj FROM mackica_sessions WHERE last_seen >= datetime('now','-45 seconds')")['rows'][0]['broj'] ?? 0;
