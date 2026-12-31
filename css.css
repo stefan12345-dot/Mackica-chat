@@ -229,13 +229,8 @@ body.mackica-tema-menta .pocetna-page { background:#effff1; border-color:#76aa85
 body.mackica-tema-lavanda .pocetna-page { background:#f7f0ff; border-color:#a58bc6; }
 body.mackica-tema-nebo .pocetna-page { background:#f0f8ff; border-color:#7da8cc; }
 body.mackica-tema-zalazak .pocetna-page { background:#fff1e4; border-color:#c58c61; }
-.teme-lista { margin:14px auto; text-align:center; }
-.tema-opcija { display:inline-block; min-width:145px; margin:6px; padding:10px; border:3px ridge #a88c68; cursor:pointer; font: bold 14px Georgia,serif; }
-.tema-opcija small { display:block; margin-top:5px; font-weight:normal; }
-.tema-opcija[data-theme="klasik"] { background:#fff1d8; color:#68406d; }
-.tema-opcija[data-theme="bombona"] { background:#f9dce9; color:#8b315b; }
-.tema-opcija[data-theme="menta"] { background:#d8f0df; color:#28613c; }
-.tema-opcija[data-theme="lavanda"] { background:#e8ddf6; color:#60447d; }
-.tema-opcija[data-theme="nebo"] { background:#dcecf8; color:#315e85; }
-.tema-opcija[data-theme="zalazak"] { background:#f8dfc8; color:#86502d; }
-.tema-opcija.izabrana { outline:3px double #7b2868; outline-offset:2px; }
+.teme-lista { margin:14px 0; text-align:left; }
+.teme-lista p { margin:7px 0; }
+.teme-lista a { color:#0000ee; text-decoration:underline; font-family:"Times New Roman",Times,serif; }
+.teme-lista a:visited { color:#551a8b; }
+.teme-lista a:hover { color:#cc0000; }
