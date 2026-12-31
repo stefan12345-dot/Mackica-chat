@@ -253,6 +253,10 @@ try {
         foreach ($ids as $id) if ($audience === 'selected') db_exec('INSERT INTO announcement_recipients (announcement_id,user_id) VALUES (?,?)', [$announcementId,$id]);
         odgovor(['uspesno' => true], 201);
     }
+    if ($action === 'obavestenja_read_all' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        db_exec("INSERT OR IGNORE INTO announcement_reads (announcement_id,user_id) SELECT a.id,? FROM announcements a WHERE a.audience='all' OR EXISTS (SELECT 1 FROM announcement_recipients ap WHERE ap.announcement_id=a.id AND ap.user_id=?)", [(int)$u['id'],(int)$u['id']]);
+        odgovor(['uspesno' => true]);
+    }
     if ($action === 'obavestenja_read' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         db_exec('INSERT OR IGNORE INTO announcement_reads (announcement_id,user_id) VALUES (?,?)', [(int)($_GET['id'] ?? 0),(int)$u['id']]);
         odgovor(['uspesno' => true]);
@@ -275,6 +279,10 @@ try {
         if (!$recipient) odgovor(['greska' => 'Korisnik nije pronađen.'], 404);
         db_exec('INSERT INTO inbox_messages (sender_id,sender_nick,recipient_id,body) VALUES (?,?,?,?)', [(int)$u['id'],$u['nick'],(int)$recipient['id'],$message]);
         odgovor(['uspesno' => true], 201);
+    }
+    if ($action === 'inbox_read_all' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        db_exec('UPDATE inbox_messages SET read_at=CURRENT_TIMESTAMP WHERE recipient_id=? AND read_at IS NULL', [(int)$u['id']]);
+        odgovor(['uspesno' => true]);
     }
     if ($action === 'inbox_read' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         db_exec('UPDATE inbox_messages SET read_at=CURRENT_TIMESTAMP WHERE id=? AND recipient_id=?', [(int)($_GET['id'] ?? 0),(int)$u['id']]);
