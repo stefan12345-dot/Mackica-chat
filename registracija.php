@@ -1,3 +1,4 @@
+<?php session_start(); ?>
 <!doctype html>
 <html lang="sr">
 <head>
@@ -6,7 +7,8 @@
     <title>Registracija</title>
     <link rel="stylesheet" href="css.css">
 </head>
-<body class="registracija">
+<?php $mackicaTema = $_SESSION['mackica_theme'] ?? 'klasik'; $mackicaTeme = ['klasik','bombona','menta','lavanda','nebo','zalazak']; if (!in_array($mackicaTema, $mackicaTeme, true)) $mackicaTema = 'klasik'; ?>
+<body class="registracija mackica-tema-<?= htmlspecialchars($mackicaTema, ENT_QUOTES, 'UTF-8') ?>">
     <div class="page2">
         <span>Za password možete koristiti sve kombinacije slova, brojeva i znakova.</span>
         <br>
