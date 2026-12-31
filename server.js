@@ -20,7 +20,7 @@ const db = createClient({
 const app = express();
 const sesije = new Map();
 function korisnikIzZahteva(req) {
-  const token = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   return token ? sesije.get(token) : null;
 }
 function traziPrijavu(req, res, next) {
@@ -184,7 +184,7 @@ app.get('/api/inbox', traziPrijavu, async (req, res) => {
 app.post('/api/inbox', traziPrijavu, async (req, res) => {
   const kome = tekst(req.body?.kome), body = tekst(req.body?.poruka);
   if (!kome || !body || body.length > 5000) return res.status(400).json({ greska: 'Unesite primaoca i poruku (do 5000 znakova).' });
-  const poId = /^\\d+$/.test(kome);
+  const poId = /^\d+$/.test(kome);
   const r = await db.execute({ sql: `SELECT id, nick FROM users WHERE ${poId ? 'id' : 'nick_key'}=?`, args: [poId ? Number(kome) : nickKljuc(kome)] });
   const primalac = r.rows[0];
   if (!primalac) return res.status(404).json({ greska: 'Korisnik nije pronađen.' });
