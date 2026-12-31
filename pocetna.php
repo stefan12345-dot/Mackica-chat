@@ -7,6 +7,11 @@
 <link rel="stylesheet" href="css.css?v=3">
 </head>
 <body>
+<script id="mackica-auth-guard">
+if (!sessionStorage.getItem('mackicaToken')) {
+  location.replace('index.php');
+}
+</script>
 <main class="pocetna-page">
 <div class="pocetna-top">www.mackicachat.iz.rs</div>
 
