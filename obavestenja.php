@@ -39,7 +39,7 @@ async function ucitaj(){
   const body=document.createElement('p');body.style.whiteSpace='pre-wrap';body.textContent=x.body;
   lista.replaceChildren(nazad,h,meta,body);
  }else if(!stavke.length){lista.textContent='Trenutno nema objavljenih obaveštenja.';}
- else{stavke.forEach(x=>{const p=document.createElement('p'),a=document.createElement('button');a.type='button';a.onclick=()=>location.href='obavestenja.php?id='+encodeURIComponent(x.id);a.textContent=x.title;p.append(a);if(!Number(x.procitano)){const neu=document.createElement('small');neu.textContent=' NEW';neu.style.color='red';neu.style.fontSize='9px';p.append(neu);}lista.append(p);});}
+ else{lista.replaceChildren();stavke.forEach(x=>{const p=document.createElement('p'),a=document.createElement('button');a.type='button';a.onclick=()=>location.href='obavestenja.php?id='+encodeURIComponent(x.id);a.textContent=x.title;p.append(a);if(!Number(x.procitano)){const neu=document.createElement('small');neu.textContent=' NEW';neu.style.color='red';neu.style.fontSize='9px';p.append(neu);}lista.append(p);});}
 }
 if(uid===1)document.getElementById('owner-form').hidden=false;
 ucitaj().catch(err=>{lista.textContent='Greška: '+(err.message||'Nije moguće označiti obaveštenja kao pročitana.');});
