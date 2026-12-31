@@ -97,6 +97,11 @@
   <span class="mackica-pol-stat"><img class="mackica-pol-ikona zenski" src="https://rajchat.org/smile/pol_j.gif" alt=""> Žena: <span id="stat-zenski">...</span></span>
 </div>
 <br>
+<div id="mackica-galerija" class="mackica-galerija" aria-live="polite">
+ <strong>Nasumične fotografije članova</strong>
+ <div id="mackica-galerija-slike">Učitavanje fotografija...</div>
+</div>
+<br>
 
      </div>
 
@@ -131,6 +136,25 @@ osveziRazglas();
 setInterval(osveziRazglas,30000);
 </script>
 <script>
+async function osveziGaleriju(){
+ const kontejner=document.getElementById('mackica-galerija-slike');
+ if(!kontejner)return;
+ try{
+  const r=await fetch('api.php?action=public_images&v='+Date.now(),{cache:'no-store'});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.greska||'Greška pri učitavanju fotografija.');
+  kontejner.replaceChildren();
+  const slike=Array.isArray(d.slike)?d.slike:[];
+  if(!slike.length){kontejner.textContent='Još nema javno objavljenih fotografija.';return;}
+  slike.forEach(x=>{
+   const okvir=document.createElement('div');okvir.className='mackica-galerija-stavka';
+   const img=document.createElement('img');img.src=x.slika;img.alt='Fotografija člana Mackica Chata';img.loading='lazy';
+   const potpis=document.createElement('small');potpis.textContent='Poslao/la: '+x.sender_nick;
+   okvir.append(img,potpis);kontejner.append(okvir);
+  });
+ }catch(e){kontejner.textContent='Fotografije trenutno nisu dostupne.';}
+}
+osveziGaleriju();
 async function osveziStatistiku(){
  try{
   const r=await fetch('api.php?action=stats',{cache:'no-store'});
