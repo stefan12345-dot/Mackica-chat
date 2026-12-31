@@ -34,7 +34,7 @@ app.use(express.json({ limit: '10kb' }));
 if (process.env.RENDER) app.set('trust proxy', 1);
 
 // Samo ovi fajlovi su javni (server.js, .env i baza se ne smeju videti)
-const javniFajlovi = ['index.html', 'registracija.html', 'pocetna.html', 'obavestenja.html', 'inbox.html', 'css.css', 'script.js', 'captcha.js', 'login.js'];
+const javniFajlovi = ['index.html', 'registracija.html', 'pocetna.html', 'obavestenja.html', 'inbox.html', 'novaporuka.html', 'novoobavestenje.html', 'css.css', 'script.js', 'captcha.js', 'login.js'];
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 for (const fajl of javniFajlovi) {
   app.get(`/${fajl}`, (req, res) => res.sendFile(path.join(__dirname, fajl)));
@@ -183,12 +183,22 @@ app.get('/api/inbox', traziPrijavu, async (req, res) => {
 });
 app.post('/api/inbox', traziPrijavu, async (req, res) => {
   const kome = tekst(req.body?.kome), body = tekst(req.body?.poruka);
-  if (!kome || !body || body.length > 5000) return res.status(400).json({ greska: 'Unesite primaoca i poruku (do 5000 znakova).' });
+  if (!kome || !body || body.length > 5000) return res.status(400).json({ greska: 'Unesite  if (kome === '@') {
+    const korisnici = await db.execute({ sql: 'SELECT id FROM users WHERE id <> ?', args: [req.korisnik.id] });
+    for (const korisnik of korisnici.rows) {
+      await db.execute({
+        sql: 'INSERT INTO inbox_messages (sender_id, sender_nick, recipient_id, body) VALUES (?, ?, ?, ?)',
+        args: [req.korisnik.id, req.korisnik.nick, Number(korisnik.id), body],
+      });
+    }
+    return res.status(201).json({ uspesno: true, svima: true, broj: korisnici.rows.length });
+  }
   const poId = /^\d+$/.test(kome);
   const r = await db.execute({ sql: `SELECT id, nick FROM users WHERE ${poId ? 'id' : 'nick_key'}=?`, args: [poId ? Number(kome) : nickKljuc(kome)] });
   const primalac = r.rows[0];
   if (!primalac) return res.status(404).json({ greska: 'Korisnik nije pronađen.' });
   await db.execute({ sql: 'INSERT INTO inbox_messages (sender_id, sender_nick, recipient_id, body) VALUES (?, ?, ?, ?)', args: [req.korisnik.id, req.korisnik.nick, Number(primalac.id), body] });
+  res.status(201).json({ uspesno: true });
   res.status(201).json({ uspesno: true });
 });
 app.post('/api/inbox/:id/procitano', traziPrijavu, async (req, res) => {
