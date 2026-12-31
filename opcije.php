@@ -9,5 +9,5 @@ if (empty($_SESSION['mackica_id'])) { header('Location: index.php'); exit; }
 <main class="mackica-panel">
 <h1>Opcije</h1>
 <p>Izaberi kako želiš da izgleda tvoja Mackica početna.</p>
-<div class="pocetna-sadrzaj"><button type="button" onclick="location.href='teme.php'">Teme izgleda</button> <button type="button" onclick="location.href='pocetna.php'">Nazad na početnu</button></div>
+<div class="pocetna-sadrzaj"><button type="button" onclick="location.href='teme.php'">Teme izgleda</button> <button type="button" onclick="location.href='izglednika.php'">Izgled nicka</button> <button type="button" onclick="location.href='pocetna.php'">Nazad na početnu</button></div>
 </main></body></html>
