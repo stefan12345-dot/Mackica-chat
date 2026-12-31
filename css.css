@@ -352,3 +352,53 @@ body { overflow-x:hidden; }
 .izgled-nicka-lista p { margin:8px 0; }
 .izgled-nicka-lista a { font-family:"Times New Roman",Times,serif; }
 .izgled-nicka-primer { margin:12px 0; padding:8px; border:1px ridge #b69a72; background:rgba(255,255,255,.45); }
+
+
+/* Kompaktniji mobilni prikaz – manje dimenzije, bez velikih kontrola */
+@media screen and (max-width: 768px) {
+  body { font-size:14px !important; line-height:1.35; }
+  .page, .page2, .pocetna-page, .mackica-panel {
+    padding:6px !important;
+  }
+  .mackica-panel h1 { font-size:18px !important; margin:8px 0; }
+  .naslov, .datum-i-vreme { padding:5px 4px; margin:5px 1px; }
+  .pocetna-top, .pocetna-sadrzaj, .pocetna-mali-tekst { font-size:13px; }
+  .pocetna-razglas, .pocetna-pozdrav { margin:7px 0; }
+  .welcome, .pocetna-welcome { max-width:72%; }
+  .pocetna-linija, .linija { margin:7px auto; }
+  input, select, textarea,
+  .login input, .mackica-panel input, .mackica-panel select,
+  .mackica-panel textarea, .page2 input, .page2 select {
+    font-size:14px !important;
+    padding:5px 6px !important;
+    min-height:0 !important;
+    margin:3px 0 6px;
+  }
+  textarea { min-height:75px !important; }
+  button, .login button {
+    font-size:13px !important;
+    min-height:29px !important;
+    padding:4px 7px !important;
+    margin:2px !important;
+    line-height:1.2;
+  }
+  .mackica-nav { gap:4px; margin:6px 0 10px; }
+  .mackica-nav button { min-height:27px !important; }
+  .razglas-stavka, .razglas-forma { margin:6px 0; padding:6px; }
+  .razglas-stavka p { margin:4px 0; }
+  .razglas-meta, .pocetna-mali-tekst { font-size:11px; }
+  .mackica-statistika { font-size:12px; line-height:1.45; margin:3px auto 8px; }
+  .mackica-pol-ikona { width:17px; height:17px; }
+  .mackica-galerija { padding:5px; margin:7px auto; }
+  .mackica-galerija-stavka img { height:95px; }
+  .captcha-code { font-size:17px; padding:5px 10px; letter-spacing:3px; }
+  .izgled-nicka-primer { margin:7px 0; padding:5px; }
+  .izgled-nicka-lista { margin:8px 0; }
+  .izgled-nicka-lista p { margin:5px 0; }
+}
+@media screen and (max-width: 380px) {
+  body { font-size:13px !important; }
+  .mackica-panel h1 { font-size:17px !important; }
+  button, .login button { font-size:12px !important; min-height:27px !important; }
+  input, select, textarea { font-size:13px !important; }
+}
