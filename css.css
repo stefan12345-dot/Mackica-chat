@@ -154,10 +154,13 @@ a {
 @media(max-width:600px) { .mackica-panel { width:100%; max-width:100%; margin:0; } }
 
 /* Retro linkovi na početnoj stranici */
+.pocetna-page .mackica-nav a,
 .pocetna-page a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   text-decoration: none;
-  background-color: cornflowerblue;
+  background: cornflowerblue;
   padding: 5px;
   color: white;
   border-radius: 5px;
