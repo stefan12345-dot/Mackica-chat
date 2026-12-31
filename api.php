@@ -99,7 +99,11 @@ function telo(): array {
     return is_array($data) ? $data : [];
 }
 function tekst($v): string { return is_string($v) ? trim($v) : ''; }
-function nick_key(string $nick): string { return mb_strtolower(normalizer_normalize($nick, Normalizer::FORM_C) ?: $nick, 'UTF-8'); }
+function ulen(string $s): int { return function_exists('mb_strlen') ? ulen($s, 'UTF-8') : strlen($s); }
+function nick_key(string $nick): string {
+    if (class_exists('Normalizer')) $nick = Normalizer::normalize($nick, Normalizer::FORM_C) ?: $nick;
+    return function_exists('mb_strtolower') ? mb_strtolower($nick, 'UTF-8') : strtolower($nick);
+}
 function auth_user(): ?array {
     $header = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
     if (!$header && function_exists('getallheaders')) {
@@ -118,7 +122,7 @@ function zahtev_prijavu(): array {
     return $u;
 }
 function provera_nicka(string $nick): ?string {
-    if (mb_strlen($nick, 'UTF-8') < 2 || mb_strlen($nick, 'UTF-8') > 20) return 'Nick mora imati od 2 do 20 znakova.';
+    if (ulen($nick, 'UTF-8') < 2 || ulen($nick, 'UTF-8') > 20) return 'Nick mora imati od 2 do 20 znakova.';
     if (preg_match('/^\d+$/', $nick)) return 'Nick ne može biti samo broj (brojevi su rezervisani za ID).';
     return null;
 }
@@ -148,11 +152,11 @@ try {
         if ($e = provera_nicka($nick)) odgovor(['greska' => $e], 400);
         if (strlen($password) < 6 || strlen($password) > 100) odgovor(['greska' => 'Password mora imati od 6 do 100 znakova.'], 400);
         if ($password !== ($body['password-again'] ?? null)) odgovor(['greska' => 'Passwordi se ne poklapaju.'], 400);
-        if ($ime === '' || mb_strlen($ime) > 50) odgovor(['greska' => 'Upišite ime (najviše 50 znakova).'], 400);
+        if ($ime === '' || ulen($ime) > 50) odgovor(['greska' => 'Upišite ime (najviše 50 znakova).'], 400);
         if (!in_array($body['pol'] ?? '', ['muski','zenski'], true)) odgovor(['greska' => 'Izaberite pol.'], 400);
         if ($month === false || $year < 1960 || $year > 2014 || !checkdate($month + 1, $day, $year)) odgovor(['greska' => 'Izaberite ispravan datum rođenja.'], 400);
         if (!in_array($body['drzava'] ?? '', ['Srbija','Bosna','Crna Gora','Hrvatska'], true)) odgovor(['greska' => 'Izaberite državu.'], 400);
-        if (mb_strlen($about) > 500) odgovor(['greska' => 'Polje "O sebi" može imati najviše 500 znakova.'], 400);
+        if (ulen($about) > 500) odgovor(['greska' => 'Polje "O sebi" može imati najviše 500 znakova.'], 400);
         $salt = bin2hex(random_bytes(16));
         if (!function_exists('Cast\\Crypto\\Scrypt\\scrypt')) throw new RuntimeException('Nedostaje PHP scrypt biblioteka.');
         $hash = bin2hex(\Cast\Crypto\Scrypt\scrypt($password, $salt, 16384, 8, 1, 64));
@@ -216,7 +220,7 @@ try {
         $content = tekst($body['sadrzaj'] ?? '');
         $audience = ($body['publika'] ?? '') === 'izabrani' ? 'selected' : 'all';
         $ids = array_values(array_unique(array_filter(array_map('intval', is_array($body['korisnici'] ?? null) ? $body['korisnici'] : []), fn($n) => $n > 0)));
-        if ($title === '' || mb_strlen($title) > 120 || $content === '' || mb_strlen($content) > 10000) odgovor(['greska' => 'Unesite naslov i tekst obaveštenja.'], 400);
+        if ($title === '' || ulen($title) > 120 || $content === '' || ulen($content) > 10000) odgovor(['greska' => 'Unesite naslov i tekst obaveštenja.'], 400);
         if ($audience === 'selected' && !$ids) odgovor(['greska' => 'Izaberite bar jednog korisnika.'], 400);
         if ($audience === 'selected') {
             $marks = implode(',', array_fill(0, count($ids), '?'));
@@ -239,7 +243,7 @@ try {
     if ($action === 'inbox_create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $to = tekst($body['kome'] ?? '');
         $message = tekst($body['poruka'] ?? '');
-        if ($to === '' || $message === '' || mb_strlen($message) > 5000) odgovor(['greska' => 'Unesite primaoca i tekst poruke (najviše 5000 znakova).'], 400);
+        if ($to === '' || $message === '' || ulen($message) > 5000) odgovor(['greska' => 'Unesite primaoca i tekst poruke (najviše 5000 znakova).'], 400);
         if ($to === '@') {
             $users = db_exec('SELECT id FROM users WHERE id<>?', [(int)$u['id']])['rows'];
             foreach ($users as $recipient) db_exec('INSERT INTO inbox_messages (sender_id,sender_nick,recipient_id,body) VALUES (?,?,?,?)', [(int)$u['id'],$u['nick'],(int)$recipient['id'],$message]);
