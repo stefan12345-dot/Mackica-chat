@@ -31,7 +31,7 @@ if (!sessionStorage.getItem('mackicaToken')) {
 
 <img class="pocetna-linija" src="https://divljakusica.in/line1.gif" alt="">
 
-<nav class="mackica-nav"><button type="button" onclick="location.href='obavestenja.php'">Obaveštenja <span class="mackica-alert" id="badge-obavestenja" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10M10 16v.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span></button><button type="button" onclick="location.href='inbox.php'">Inbox <span class="mackica-alert" id="badge-inbox" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10M10 16v.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span></button></nav>
+<nav class="mackica-nav"><button type="button" onclick="location.href='obavestenja.php'">Obaveštenja <span class="mackica-alert" id="badge-obavestenja" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10M10 16v.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span></button><button type="button" onclick="location.href='inbox.php'">Inbox <span class="mackica-alert" id="badge-inbox" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10M10 16v.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span></button><button type="button" onclick="location.href='razglasi.php'">Razglasi</button></nav>
 
 <img class="pocetna-linija" src="https://divljakusica.in/line1.gif" alt="">
 <div class="pocetna-naslov-trake">Chat sobe</div>
