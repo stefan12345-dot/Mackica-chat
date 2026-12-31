@@ -4,6 +4,7 @@ if (empty($_SESSION['mackica_id'])) {
     header('Location: index.php');
     exit;
 }
+$isOwner = (int)$_SESSION['mackica_id'] === 1;
 ?>
 <!DOCTYPE html>
 <html lang="sr">
@@ -20,53 +21,23 @@ if (!sessionStorage.getItem('mackicaToken')) location.replace('index.php');
 <main class="mackica-panel">
 <h1>Razglasi administracije</h1>
 <p style="text-align:center"><a href="pocetna.php">← Nazad na početnu</a></p>
-<div id="razglas-forma"></div>
+<?php if ($isOwner): ?>
+<p style="text-align:center"><a href="novirazglas.php">Objavi novi razglas</a></p>
+<?php endif; ?>
 <div id="razglasi-lista" class="razglasi-lista">Učitavanje razglasa...</div>
 </main>
 <script>
-const token = sessionStorage.getItem('mackicaToken');
-const uid = Number(sessionStorage.getItem('mackicaId') || 0);
-const forma = document.getElementById('razglas-forma');
 const lista = document.getElementById('razglasi-lista');
-
-if (uid === 1) {
-  forma.innerHTML = '<form class="razglas-forma" id="novi-razglas"><strong>Objavi novi razglas</strong><br><input id="tekst-razglasa" type="text" maxlength="1000" placeholder="Upiši poruku administracije..." required><br><button type="submit">Sačuvaj razglas</button><p id="razglas-poruka" class="razglas-poruka" aria-live="polite"></p></form>';
-  document.getElementById('novi-razglas').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const input = document.getElementById('tekst-razglasa');
-    const poruka = document.getElementById('razglas-poruka');
-    const submit = this.querySelector('button[type="submit"]');
-    const value = input.value.trim();
-    if (!value) return;
-    submit.disabled = true;
-    poruka.textContent = 'Čuvanje...';
-    try {
-      const r = await fetch('/api.php?action=razglas_create', {
-        method:'POST',
-        headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-        body:JSON.stringify({poruka:value})
-      });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.greska || 'Razglas nije sačuvan.');
-      input.value = '';
-      poruka.textContent = 'Razglas je objavljen.';
-      await ucitajRazglase();
-    } catch(err) {
-      poruka.textContent = err.message;
-    } finally {
-      submit.disabled = false;
-    }
-  });
-}
+const apiUrl = new URL('api.php', window.location.href).toString();
 
 function bezbedanTekst(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
 async function ucitajRazglase() {
   try {
-    const r = await fetch('/api.php?action=razglasi',{cache:'no-store'});
+    const r = await fetch(apiUrl + '?action=razglasi', {cache:'no-store'});
+    if (!r.ok) throw new Error('Server je vratio HTTP ' + r.status + '.');
     const d = await r.json();
-    if (!r.ok) throw new Error(d.greska || 'Greška pri učitavanju.');
     const items = d.razglasi || [];
     if (!items.length) {
       lista.textContent = 'Trenutno nema objavljenih razglasa.';
@@ -74,7 +45,7 @@ async function ucitajRazglase() {
     }
     lista.innerHTML = items.map(x => '<article class="razglas-stavka"><div class="razglas-meta">Razglas #'+Number(x.id)+' • '+bezbedanTekst(x.author_nick)+' • '+bezbedanTekst(x.created_at)+'</div><p>'+bezbedanTekst(x.message)+'</p></article>').join('');
   } catch(err) {
-    lista.textContent = err.message;
+    lista.textContent = 'Ne mogu da učitam razglase: ' + (err instanceof TypeError ? 'pregledač ne može da uspostavi vezu sa api.php (NetworkError). Proveri da li je PHP aplikacija redeploy-ovana.' : err.message);
   }
 }
 ucitajRazglase();
