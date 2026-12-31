@@ -13,7 +13,8 @@ if (empty($_SESSION['mackica_id'])) {
 <title>Mackica Chat - Početna</title>
 <link rel="stylesheet" href="css.css?v=3">
 </head>
-<body>
+<?php $mackicaTema = $_SESSION['mackica_theme'] ?? 'klasik'; $mackicaTeme = ['klasik','bombona','menta','lavanda','nebo','zalazak']; if (!in_array($mackicaTema, $mackicaTeme, true)) $mackicaTema = 'klasik'; ?>
+<body class="mackica-tema-<?= htmlspecialchars($mackicaTema, ENT_QUOTES, 'UTF-8') ?>">
 <script id="mackica-auth-guard">
 if (!sessionStorage.getItem('mackicaToken')) {
   location.replace('index.php');
@@ -139,17 +140,7 @@ function osveziDatumIVreme() {
 osveziDatumIVreme();
 setInterval(osveziDatumIVreme, 1000);
 
-// Učitaj sačuvanu temu za prijavljenog korisnika.
-const tokenTeme = sessionStorage.getItem('mackicaToken');
-const dostupneTeme = ['klasik','bombona','menta','lavanda','nebo','zalazak'];
-function primeniTemu(tema) {
-  document.body.classList.remove(...dostupneTeme.map(x => 'mackica-tema-' + x));
-  document.body.classList.add('mackica-tema-' + (dostupneTeme.includes(tema) ? tema : 'klasik'));
-}
-if (tokenTeme) {
-  fetch('api.php?action=tema_get', {headers:{Authorization:'Bearer '+tokenTeme}})
-    .then(r=>r.json()).then(d=>primeniTemu(d.tema)).catch(()=>primeniTemu('klasik'));
-}
+// Tema je postavljena na serveru pre prikazivanja stranice.
 </script>
 <script>
 (function(){
