@@ -14,12 +14,27 @@ async function ucitaj(){
   const x=poruke.find(p=>String(p.id)===id && (Number(p.recipient_id)===uid || Number(p.sender_id)===uid));
   if(!x){lista.textContent='Poruka nije pronađena.';return;}
   const dolazna=Number(x.recipient_id)===uid;
+  const kome=dolazna?Number(x.sender_id):Number(x.recipient_id);
   if(dolazna&&!x.read_at) await fetch('/api/inbox/'+encodeURIComponent(id)+'/procitano',{method:'POST',headers:{Authorization:'Bearer '+token}});
   const naslov=document.createElement('p');naslov.textContent=(dolazna?'Od: ':'Za: ')+x.sender_nick+(dolazna?' (ID '+x.sender_id+')':'');
   const meta=document.createElement('p');meta.textContent=datum(x.created_at);
   const tekst=document.createElement('p');tekst.style.whiteSpace='pre-wrap';tekst.textContent=x.body;
   const nazad=document.createElement('p');const link=document.createElement('a');link.href='inbox.html';link.textContent='← Nazad u sanduče';nazad.append(link);
-  lista.replaceChildren(nazad,naslov,meta,tekst);
+  const forma=document.createElement('form');forma.style.marginTop='18px';
+  const label=document.createElement('label');label.htmlFor='brzi-odgovor';label.textContent='Brzi odgovor:';
+  const input=document.createElement('input');input.id='brzi-odgovor';input.type='text';input.maxLength=5000;input.placeholder='Napiši odgovor...';input.required=true;input.style.width='min(100%,500px)';
+  const dugme=document.createElement('button');dugme.type='submit';dugme.textContent='Pošalji odgovor';
+  const status=document.createElement('p');status.setAttribute('aria-live','polite');
+  forma.append(label,document.createElement('br'),input,dugme,status);
+  forma.addEventListener('submit',async e=>{
+   e.preventDefault();dugme.disabled=true;status.textContent='Slanje...';
+   try{
+    const odgovor=await fetch('/api/inbox',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({kome:String(kome),poruka:input.value})});
+    const podaci=await odgovor.json();if(!odgovor.ok)throw new Error(podaci.greska||'Greška pri slanju odgovora.');
+    location.href='uspeh.html?tip=odgovor';
+   }catch(err){status.textContent=err.message||'Greška pri slanju.';dugme.disabled=false;}
+  });
+  lista.replaceChildren(nazad,naslov,meta,tekst,forma);
   return;
  }
  poruke.forEach(x=>{
