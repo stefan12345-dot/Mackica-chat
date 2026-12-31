@@ -1,0 +1,263 @@
+<?php
+declare(strict_types=1);
+
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+
+function odgovor(array $data, int $status = 200): never {
+    http_response_code($status);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+function envv(string $name): string {
+    $v = getenv($name);
+    return $v === false ? '' : trim($v);
+}
+function db_exec(string $sql, array $args = []): array {
+    $url = envv('TURSO_DATABASE_URL');
+    $token = envv('TURSO_AUTH_TOKEN');
+    if ($url === '' || $token === '') throw new RuntimeException('Nedostaju TURSO_DATABASE_URL ili TURSO_AUTH_TOKEN podešavanja.');
+    $url = preg_replace('/^libsql:\/\//i', 'https://', $url);
+    $url = preg_replace('/^https?:\/\//i', '', $url);
+    $url = 'https://' . rtrim($url, '/') . '/v2/pipeline';
+
+    $encoded = [];
+    foreach ($args as $value) {
+        if ($value === null) $encoded[] = ['type' => 'null'];
+        elseif (is_bool($value)) $encoded[] = ['type' => 'integer', 'value' => $value ? '1' : '0'];
+        elseif (is_int($value)) $encoded[] = ['type' => 'integer', 'value' => (string)$value];
+        elseif (is_float($value)) $encoded[] = ['type' => 'float', 'value' => (string)$value];
+        else $encoded[] = ['type' => 'text', 'value' => (string)$value];
+    }
+    $payload = json_encode([
+        'baton' => null,
+        'requests' => [
+            ['type' => 'execute', 'stmt' => ['sql' => $sql, 'args' => $encoded, 'want_rows' => true]],
+            ['type' => 'close']
+        ]
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+    $headers = ['Content-Type: application/json', 'Authorization: Bearer ' . $token];
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 25
+        ]);
+        $raw = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $err = curl_error($ch);
+        curl_close($ch);
+        if ($raw === false) throw new RuntimeException('Greška veze sa bazom: ' . $err);
+    } else {
+        $context = stream_context_create(['http' => [
+            'method' => 'POST', 'header' => implode("\r\n", $headers),
+            'content' => $payload, 'timeout' => 25, 'ignore_errors' => true
+        ]]);
+        $raw = @file_get_contents($url, false, $context);
+        $code = 200;
+        if (isset($http_response_header)) {
+            foreach ($http_response_header as $h) if (preg_match('/^HTTP\/\S+\s+(\d+)/', $h, $m)) $code = (int)$m[1];
+        }
+        if ($raw === false) throw new RuntimeException('Nije moguće povezivanje sa Turso bazom.');
+    }
+    $json = json_decode((string)$raw, true);
+    if ($code < 200 || $code >= 300 || !is_array($json)) throw new RuntimeException('Turso baza nije odgovorila ispravno (HTTP ' . $code . ').');
+    $entry = $json['results'][0] ?? null;
+    if (!$entry || ($entry['type'] ?? '') !== 'ok') {
+        $message = $entry['error']['message'] ?? 'SQL greška.';
+        throw new RuntimeException((string)$message);
+    }
+    $result = $entry['response']['result'] ?? [];
+    $cols = array_map(fn($c) => $c['name'] ?? '', $result['cols'] ?? []);
+    $rows = [];
+    foreach (($result['rows'] ?? []) as $row) {
+        $item = [];
+        foreach ($row as $i => $cell) {
+            $type = $cell['type'] ?? 'null';
+            $value = $cell['value'] ?? null;
+            if ($type === 'integer') $value = (int)$value;
+            elseif ($type === 'float') $value = (float)$value;
+            elseif ($type === 'null') $value = null;
+            $item[$cols[$i] ?? (string)$i] = $value;
+        }
+        $rows[] = $item;
+    }
+    return ['rows' => $rows, 'last_insert_rowid' => isset($result['last_insert_rowid']) ? (int)$result['last_insert_rowid'] : null, 'affected_row_count' => (int)($result['affected_row_count'] ?? 0)];
+}
+function inicijalizuj(): void {
+    static $done = false;
+    if ($done) return;
+    db_exec("CREATE TABLE IF NOT EXISTS api_sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+    db_exec("CREATE TABLE IF NOT EXISTS user_presence (user_id INTEGER PRIMARY KEY, last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+    $done = true;
+}
+function telo(): array {
+    $raw = file_get_contents('php://input');
+    $data = json_decode($raw ?: '{}', true);
+    return is_array($data) ? $data : [];
+}
+function tekst($v): string { return is_string($v) ? trim($v) : ''; }
+function nick_key(string $nick): string { return mb_strtolower(normalizer_normalize($nick, Normalizer::FORM_C) ?: $nick, 'UTF-8'); }
+function auth_user(): ?array {
+    $header = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+    if (!$header && function_exists('getallheaders')) {
+        $all = getallheaders();
+        $header = $all['Authorization'] ?? $all['authorization'] ?? '';
+    }
+    if (!preg_match('/^Bearer\s+(.+)$/i', $header, $m)) return null;
+    $r = db_exec('SELECT u.id, u.nick FROM api_sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?', [$m[1]]);
+    if (!$r['rows']) return null;
+    db_exec('INSERT INTO user_presence (user_id,last_seen) VALUES (?,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET last_seen=CURRENT_TIMESTAMP', [(int)$r['rows'][0]['id']]);
+    return $r['rows'][0];
+}
+function zahtev_prijavu(): array {
+    $u = auth_user();
+    if (!$u) odgovor(['greska' => 'Prijavite se ponovo.'], 401);
+    return $u;
+}
+function provera_nicka(string $nick): ?string {
+    if (mb_strlen($nick, 'UTF-8') < 2 || mb_strlen($nick, 'UTF-8') > 20) return 'Nick mora imati od 2 do 20 znakova.';
+    if (preg_match('/^\d+$/', $nick)) return 'Nick ne može biti samo broj (brojevi su rezervisani za ID).';
+    return null;
+}
+try {
+    inicijalizuj();
+    $action = (string)($_GET['action'] ?? '');
+    $body = telo();
+    $meseci = ['Januar','Februar','Mart','April','Maj','Jun','Jul','Avgust','Septembar','Oktobar','Novembar','Decembar'];
+
+    if ($action === 'nick' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        $nick = tekst($_GET['nick'] ?? '');
+        $error = provera_nicka($nick);
+        if ($error) odgovor(['slobodan' => false, 'poruka' => $error]);
+        $r = db_exec('SELECT 1 FROM users WHERE nick_key=?', [nick_key($nick)]);
+        $free = !$r['rows'];
+        odgovor(['slobodan' => $free, 'poruka' => $free ? 'Nick je slobodan.' : 'Nick je zauzet.']);
+    }
+
+    if ($action === 'register' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $nick = tekst($body['nick'] ?? '');
+        $password = is_string($body['password'] ?? null) ? $body['password'] : '';
+        $ime = tekst($body['name'] ?? '');
+        $about = tekst($body['o-sebi'] ?? '');
+        $day = (int)($body['dan'] ?? 0);
+        $month = array_search($body['mesec'] ?? '', $meseci, true);
+        $year = (int)($body['godina'] ?? 0);
+        if ($e = provera_nicka($nick)) odgovor(['greska' => $e], 400);
+        if (strlen($password) < 6 || strlen($password) > 100) odgovor(['greska' => 'Password mora imati od 6 do 100 znakova.'], 400);
+        if ($password !== ($body['password-again'] ?? null)) odgovor(['greska' => 'Passwordi se ne poklapaju.'], 400);
+        if ($ime === '' || mb_strlen($ime) > 50) odgovor(['greska' => 'Upišite ime (najviše 50 znakova).'], 400);
+        if (!in_array($body['pol'] ?? '', ['muski','zenski'], true)) odgovor(['greska' => 'Izaberite pol.'], 400);
+        if ($month === false || $year < 1960 || $year > 2014 || !checkdate($month + 1, $day, $year)) odgovor(['greska' => 'Izaberite ispravan datum rođenja.'], 400);
+        if (!in_array($body['drzava'] ?? '', ['Srbija','Bosna','Crna Gora','Hrvatska'], true)) odgovor(['greska' => 'Izaberite državu.'], 400);
+        if (mb_strlen($about) > 500) odgovor(['greska' => 'Polje "O sebi" može imati najviše 500 znakova.'], 400);
+        $salt = bin2hex(random_bytes(16));
+        if (!function_exists('Cast\\Crypto\\Scrypt\\scrypt')) throw new RuntimeException('Nedostaje PHP scrypt biblioteka.');
+        $hash = bin2hex(\Cast\Crypto\Scrypt\scrypt($password, $salt, 16384, 8, 1, 64));
+        try {
+            $r = db_exec('INSERT INTO users (nick,nick_key,password_hash,salt,ime,pol,datum_rodjenja,drzava,o_sebi) VALUES (?,?,?,?,?,?,?,?,?) RETURNING id', [
+                $nick,nick_key($nick),$hash,$salt,$ime,$body['pol'],sprintf('%04d-%02d-%02d',$year,$month+1,$day),$body['drzava'],$about
+            ]);
+            $newId = (int)($r['rows'][0]['id'] ?? 0);
+            db_exec('INSERT INTO inbox_messages (sender_id,sender_nick,recipient_id,body) VALUES (1,?,?,?)', ['Stefan',$newId,'Dobrodosli na www.mackicachat.iz.rs. Uzivajte u chatovima i ostalim igrama. Ukoliko bude nekih nedoumica, slobodno odgovorite na ovu poruku sta imate.']);
+            odgovor(['id' => $newId, 'nick' => $nick], 201);
+        } catch (Throwable $e) {
+            if (stripos($e->getMessage(), 'unique') !== false) odgovor(['greska' => 'Nick je zauzet.'], 409);
+            throw $e;
+        }
+    }
+
+    if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $input = tekst($body['nickIliId'] ?? '');
+        $password = is_string($body['password'] ?? null) ? $body['password'] : '';
+        if ($input === '' || $password === '' || strlen($password) > 100) odgovor(['greska' => 'Upišite nick ili ID i password.'], 400);
+        $byId = preg_match('/^\d+$/', $input);
+        $r = db_exec('SELECT id,nick,password_hash,salt FROM users WHERE ' . ($byId ? 'id' : 'nick_key') . '=?', [$byId ? (int)$input : nick_key($input)]);
+        $user = $r['rows'][0] ?? null;
+        $valid = false;
+        if ($user && function_exists('Cast\\Crypto\\Scrypt\\scrypt')) {
+            $computed = bin2hex(\Cast\Crypto\Scrypt\scrypt($password, $user['salt'], 16384, 8, 1, 64));
+            $valid = hash_equals((string)$user['password_hash'], $computed);
+        }
+        if (!$valid) odgovor(['greska' => 'Pogrešan nick/ID ili password.'], 401);
+        $token = bin2hex(random_bytes(32));
+        db_exec('INSERT INTO api_sessions (token,user_id) VALUES (?,?)', [$token,(int)$user['id']]);
+        db_exec('INSERT INTO user_presence (user_id,last_seen) VALUES (?,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET last_seen=CURRENT_TIMESTAMP', [(int)$user['id']]);
+        odgovor(['id' => (int)$user['id'], 'nick' => $user['nick'], 'token' => $token]);
+    }
+
+    if ($action === 'stats' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        $all = db_exec("SELECT COUNT(*) AS ukupno, SUM(CASE WHEN pol='muski' THEN 1 ELSE 0 END) AS muski, SUM(CASE WHEN pol='zenski' THEN 1 ELSE 0 END) AS zenski FROM users")['rows'][0] ?? [];
+        $active = db_exec("SELECT COUNT(*) AS broj FROM user_presence WHERE last_seen >= datetime('now','-45 seconds')")['rows'][0]['broj'] ?? 0;
+        odgovor(['ukupno' => (int)($all['ukupno'] ?? 0), 'aktivni' => (int)$active, 'muski' => (int)($all['muski'] ?? 0), 'zenski' => (int)($all['zenski'] ?? 0)]);
+    }
+
+    if ($action === 'presence' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $u = zahtev_prijavu();
+        db_exec('INSERT INTO user_presence (user_id,last_seen) VALUES (?,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET last_seen=CURRENT_TIMESTAMP', [(int)$u['id']]);
+        odgovor(['uspesno' => true]);
+    }
+
+    $u = zahtev_prijavu();
+
+    if ($action === 'obavestenja' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        $r = db_exec("SELECT a.id,a.title,a.body,a.created_at,a.author_nick,CASE WHEN ar.user_id IS NULL THEN 0 ELSE 1 END AS procitano FROM announcements a LEFT JOIN announcement_reads ar ON ar.announcement_id=a.id AND ar.user_id=? WHERE a.audience='all' OR EXISTS (SELECT 1 FROM announcement_recipients ap WHERE ap.announcement_id=a.id AND ap.user_id=?) ORDER BY a.id DESC", [(int)$u['id'],(int)$u['id']]);
+        odgovor(['obavestenja' => $r['rows']]);
+    }
+    if ($action === 'obavestenja_korisnici' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        if ((int)$u['id'] !== 1) odgovor(['greska' => 'Nemate dozvolu.'], 403);
+        odgovor(['korisnici' => db_exec('SELECT id,nick FROM users ORDER BY nick COLLATE NOCASE')['rows']]);
+    }
+    if ($action === 'obavestenja_create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        if ((int)$u['id'] !== 1) odgovor(['greska' => 'Samo vlasnik chata može objavljivati obaveštenja.'], 403);
+        $title = tekst($body['naslov'] ?? '');
+        $content = tekst($body['sadrzaj'] ?? '');
+        $audience = ($body['publika'] ?? '') === 'izabrani' ? 'selected' : 'all';
+        $ids = array_values(array_unique(array_filter(array_map('intval', is_array($body['korisnici'] ?? null) ? $body['korisnici'] : []), fn($n) => $n > 0)));
+        if ($title === '' || mb_strlen($title) > 120 || $content === '' || mb_strlen($content) > 10000) odgovor(['greska' => 'Unesite naslov i tekst obaveštenja.'], 400);
+        if ($audience === 'selected' && !$ids) odgovor(['greska' => 'Izaberite bar jednog korisnika.'], 400);
+        if ($audience === 'selected') {
+            $marks = implode(',', array_fill(0, count($ids), '?'));
+            $check = db_exec("SELECT id FROM users WHERE id IN ($marks)", $ids);
+            if (count($check['rows']) !== count($ids)) odgovor(['greska' => 'Neki izabrani korisnici ne postoje.'], 400);
+        }
+        $r = db_exec('INSERT INTO announcements (title,body,author_id,author_nick,audience) VALUES (?,?,?,?,?) RETURNING id', [$title,$content,(int)$u['id'],$u['nick'],$audience]);
+        $announcementId = (int)$r['rows'][0]['id'];
+        foreach ($ids as $id) if ($audience === 'selected') db_exec('INSERT INTO announcement_recipients (announcement_id,user_id) VALUES (?,?)', [$announcementId,$id]);
+        odgovor(['uspesno' => true], 201);
+    }
+    if ($action === 'obavestenja_read' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        db_exec('INSERT OR IGNORE INTO announcement_reads (announcement_id,user_id) VALUES (?,?)', [(int)($_GET['id'] ?? 0),(int)$u['id']]);
+        odgovor(['uspesno' => true]);
+    }
+    if ($action === 'inbox' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        $r = db_exec('SELECT id,sender_id,sender_nick,recipient_id,body,created_at,read_at FROM inbox_messages WHERE recipient_id=? OR sender_id=? ORDER BY id DESC', [(int)$u['id'],(int)$u['id']]);
+        odgovor(['poruke' => $r['rows']]);
+    }
+    if ($action === 'inbox_create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $to = tekst($body['kome'] ?? '');
+        $message = tekst($body['poruka'] ?? '');
+        if ($to === '' || $message === '' || mb_strlen($message) > 5000) odgovor(['greska' => 'Unesite primaoca i tekst poruke (najviše 5000 znakova).'], 400);
+        if ($to === '@') {
+            $users = db_exec('SELECT id FROM users WHERE id<>?', [(int)$u['id']])['rows'];
+            foreach ($users as $recipient) db_exec('INSERT INTO inbox_messages (sender_id,sender_nick,recipient_id,body) VALUES (?,?,?,?)', [(int)$u['id'],$u['nick'],(int)$recipient['id'],$message]);
+            odgovor(['uspesno' => true,'svima' => true,'broj' => count($users)], 201);
+        }
+        $byId = preg_match('/^\d+$/', $to);
+        $recipient = db_exec('SELECT id,nick FROM users WHERE ' . ($byId ? 'id' : 'nick_key') . '=?', [$byId ? (int)$to : nick_key($to)])['rows'][0] ?? null;
+        if (!$recipient) odgovor(['greska' => 'Korisnik nije pronađen.'], 404);
+        db_exec('INSERT INTO inbox_messages (sender_id,sender_nick,recipient_id,body) VALUES (?,?,?,?)', [(int)$u['id'],$u['nick'],(int)$recipient['id'],$message]);
+        odgovor(['uspesno' => true], 201);
+    }
+    if ($action === 'inbox_read' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        db_exec('UPDATE inbox_messages SET read_at=CURRENT_TIMESTAMP WHERE id=? AND recipient_id=?', [(int)($_GET['id'] ?? 0),(int)$u['id']]);
+        odgovor(['uspesno' => true]);
+    }
+
+    odgovor(['greska' => 'Nepoznata API ruta.'], 404);
+} catch (Throwable $e) {
+    error_log('Mackica API: ' . $e->getMessage());
+    odgovor(['greska' => 'Greška na serveru. Proverite PHP/Turso podešavanja.'], 500);
+}
