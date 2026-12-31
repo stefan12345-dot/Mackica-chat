@@ -128,7 +128,7 @@ function provera_nicka(string $nick): ?string {
     return null;
 }
 try {
-    inicijalizuj();
+    // Tabele su napravljene pri prvom pokretanju; ne proveravaj ih na svakom API pozivu.
     $action = (string)($_GET['action'] ?? '');
     $body = telo();
     $meseci = ['Januar','Februar','Mart','April','Maj','Jun','Jul','Avgust','Septembar','Oktobar','Novembar','Decembar'];
