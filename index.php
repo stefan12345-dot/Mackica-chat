@@ -47,11 +47,7 @@
 <br><br>
 
 <div class="razglas" id="mackica-razglas" aria-live="polite">
-
-<div class="mackica-marquee" role="status" aria-live="off">
   <span id="mackica-razglas-tekst">Dobro došli na Mackica Chat!</span>
-</div>
-
 </div>
 
 <br><br>
@@ -96,9 +92,9 @@
 <div id="mackica-statistika" class="mackica-statistika">
   <strong>Članovi chata:</strong> <span id="stat-ukupno">...</span><br>
   <strong>Trenutno aktivnih:</strong> <span id="stat-aktivni">...</span><br>
-  <span class="mackica-pol-stat"><svg class="mackica-pol-ikona muski" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="15" r="5" fill="currentColor"/><path d="M13 11 21 3M15 3h6v6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg> Muškaraca: <span id="stat-muski">...</span></span>
+  <span class="mackica-pol-stat"><img class="mackica-pol-ikona muski" src="https://rajchat.org/smile/pol_m.gif" alt=""> Muškaraca: <span id="stat-muski">...</span></span>
   &nbsp;&nbsp;
-  <span class="mackica-pol-stat"><svg class="mackica-pol-ikona zenski" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5" fill="currentColor"/><path d="M12 13v9M8 18h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg> Žena: <span id="stat-zenski">...</span></span>
+  <span class="mackica-pol-stat"><img class="mackica-pol-ikona zenski" src="https://rajchat.org/smile/pol_j.gif" alt=""> Žena: <span id="stat-zenski">...</span></span>
 </div>
 <br>
 
@@ -128,13 +124,7 @@ async function osveziRazglas(){
   const tekst=document.getElementById('mackica-razglas-tekst');
   if(!r.ok || !tekst)return;
   const najnoviji=(d.razglasi||[])[0];
-  const novaPoruka=najnoviji ? najnoviji.message : 'Dobro došli na Mackica Chat!';
-  if(tekst.textContent !== novaPoruka) {
-    tekst.textContent=novaPoruka;
-    tekst.classList.remove('mackica-marquee-run');
-    void tekst.offsetWidth;
-    tekst.classList.add('mackica-marquee-run');
-  }
+  tekst.textContent=najnoviji ? najnoviji.message : 'Dobro došli na Mackica Chat!';
  }catch{}
 }
 osveziRazglas();
