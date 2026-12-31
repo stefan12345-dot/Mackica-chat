@@ -232,6 +232,19 @@ try {
 
     $u = zahtev_prijavu();
 
+    if ($action === 'tema_get' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        db_exec("CREATE TABLE IF NOT EXISTS mackica_user_settings (user_id INTEGER PRIMARY KEY, theme TEXT NOT NULL DEFAULT 'klasik', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+        $setting = db_exec('SELECT theme FROM mackica_user_settings WHERE user_id=?', [(int)$u['id']])['rows'][0] ?? [];
+        odgovor(['tema' => (string)($setting['theme'] ?? 'klasik')]);
+    }
+    if ($action === 'tema_set' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $theme = tekst($body['tema'] ?? '');
+        if (!in_array($theme, ['klasik','bombona','menta','lavanda','nebo','zalazak'], true)) odgovor(['greska' => 'Nepoznata tema.'], 400);
+        db_exec("CREATE TABLE IF NOT EXISTS mackica_user_settings (user_id INTEGER PRIMARY KEY, theme TEXT NOT NULL DEFAULT 'klasik', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+        db_exec("INSERT INTO mackica_user_settings (user_id,theme) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET theme=excluded.theme, updated_at=CURRENT_TIMESTAMP", [(int)$u['id'],$theme]);
+        odgovor(['uspesno' => true, 'tema' => $theme]);
+    }
+
     if ($action === 'razglas_create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if ((int)$u['id'] !== 1) odgovor(['greska' => 'Samo vlasnik chata može objavljivati razglase.'], 403);
         $message = tekst($body['poruka'] ?? '');
